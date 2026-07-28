@@ -1,0 +1,477 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2C4A4A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="واعي">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+    <link rel="shortcut icon" href="icons/icon-72x72.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+
+<title>وعي - إنشاء حساب</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&amp;display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+       body {
+    background-color: #2C4A4A;
+    font-family: 'Cairo', 'Manrope', sans-serif;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+        h1, h2, h3, h4, h5, h6, p, span, div, button, a, li, strong {
+            font-family: 'Cairo', 'Manrope', sans-serif;
+        }
+        .glass-box { 
+            background: rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 40px; 
+            padding: 60px 40px 40px; 
+            width: 90%; 
+            max-width: 400px; 
+            position: relative;
+            margin-top: 50px;
+        }
+        .logo-container {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            z-index: 20;
+        }
+        .logo-container img {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+        }
+        .input-field { width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: white; text-align: right; outline: none; }
+        .btn-main { background: white; color: #2C4A4A; padding: 15px; border-radius: 20px; font-weight: bold; width: 100%; cursor: pointer; border: none; transition: 0.3s; }
+        .btn-main:hover { opacity: 0.9; transform: translateY(-2px); }
+        
+        .image-upload-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            cursor: pointer;
+        }
+        .profile-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            padding: 2px;
+        }
+        .upload-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: white;
+            color: #2C4A4A;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            border: 2px solid #2C4A4A;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .password-wrapper .input-field {
+            padding-left: 45px;
+            margin-bottom: 15px;
+        }
+        .toggle-password {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-size: 18px;
+            z-index: 10;
+            transition: 0.3s;
+        }
+        .toggle-password:hover {
+            color: white;
+        }
+        
+        .error-message {
+            font-size: 12px;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            text-align: right;
+        }
+        .text-danger { color: #e74c3c; }
+        .text-success { color: #2ecc71; }
+    </style>
+<style>
+        body { background-color: #2C4A4A; font-family: 'Cairo', sans-serif; color: white; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; padding: 20px; box-sizing: border-box; }
+        .glass-box { 
+            background: rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 40px; 
+            padding: 50px 30px 30px; 
+            width: 90%; 
+            max-width: 360px; 
+            position: relative;
+            margin-top: 40px;
+        }
+        .logo-container {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            z-index: 20;
+        }
+        .logo-container img {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+        }
+        .input-field { width: 100%; padding: 12px 15px; margin-bottom: 12px; border-radius: 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: white; text-align: right; outline: none; }
+        .btn-main { background: white; color: #2C4A4A; padding: 12px; border-radius: 20px; font-weight: bold; width: 100%; cursor: pointer; border: none; transition: 0.3s; }
+        .btn-main:hover { opacity: 0.9; transform: translateY(-2px); }
+        
+        .image-upload-wrapper {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            cursor: pointer;
+        }
+        .profile-preview {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            padding: 2px;
+        }
+        .upload-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: white;
+            color: #2C4A4A;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border: 2px solid #2C4A4A;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .password-wrapper .input-field {
+            padding-left: 45px;
+            margin-bottom: 12px;
+        }
+        .toggle-password {
+            position: absolute;
+            left: 15px;
+            top: 45%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-size: 18px;
+            z-index: 10;
+            transition: 0.3s;
+        }
+        .toggle-password:hover {
+            color: white;
+        }
+        
+        .error-message {
+            font-size: 12px;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            text-align: right;
+        }
+        .text-danger { color: #e74c3c; }
+        .text-success { color: #2ecc71; }
+    </style></head>
+<body>
+
+<div class="glass-box">
+<div class="logo-container">
+<img alt="شعار واعي" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPNdhhIrtNdg24lK1aKYDpQsco30TW_dQ0KRJlT-k-reDjC6MkDPj-o3t_oe2GiGuswwqeD-qNS-Q4osV39zdNeBir8JvT5UDg8JHqHqelHHuAo4tv8oVof7bJ83Jkl-BOh5CdKiJhu95HktYQzA3Aqkz6qeXnghezy-Bg8CHx-rWBg3bt2bwFq3KNCWhSWkbqX18PKM8QogMjN9-7heZWwaAsnbQ33kiporDyL22Kx0CPd4a-HiFJ6AuQeiwE0jzPMxbeBUcN_bAO">
+</div>
+<h2 class="text-2xl font-bold text-center mb-4">إنشاء حساب</h2>
+<form>
+<div class="image-upload-wrapper" onclick="openImagePicker()">
+<img alt="صورة المستخدم" class="profile-preview" id="preview" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg">
+<div class="upload-icon">+</div>
+<input accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" hidden="" id="profile-input" onchange="previewImage(event)" type="file">
+</div>
+<input class="input-field" id="fullname" placeholder="الاسم الكامل" type="text">
+<input class="input-field" id="email" onblur="checkEmailExists(this.value)" placeholder="البريد الإلكتروني" type="email">
+<div class="error-message" id="email-error"></div>
+<div class="password-wrapper">
+<input class="input-field" id="password" placeholder="كلمة المرور" type="password">
+<button class="toggle-password" onclick="togglePassword('password')" type="button">
+<i class="fa-regular fa-eye"></i>
+</button>
+</div>
+<div class="password-wrapper">
+<input class="input-field" id="password_confirmation" placeholder="تأكيد كلمة المرور" type="password">
+<button class="toggle-password" onclick="togglePassword('password_confirmation')" type="button">
+<i class="fa-regular fa-eye"></i>
+</button>
+</div>
+<button class="btn-main" type="submit">تسجيل</button>
+</form>
+<p class="text-sm text-center opacity-70 mt-4">لديك حساب بالفعل؟ <a class="underline" href="login.html">دخول</a></p>
+</div>
+<script>
+    const API_URL = 'http://localhost:8000/api';
+    let selectedFile = null;
+
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = document.querySelector(`#${inputId} + .toggle-password i`);
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fa-regular fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'fa-regular fa-eye';
+        }
+    }
+
+    async function checkEmailExists(email) {
+        if (email.length < 5) return;
+        
+        try {
+            const response = await fetch(`${API_URL}/check-email`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            
+            const data = await response.json();
+            const emailField = document.getElementById('email');
+            const errorDiv = document.getElementById('email-error');
+            
+            if (data.exists) {
+                emailField.style.borderColor = '#e74c3c';
+                errorDiv.innerHTML = ' هذا البريد مسجل بالفعل';
+                errorDiv.className = 'error-message text-danger';
+            } else {
+                emailField.style.borderColor = '#2ecc71';
+                errorDiv.innerHTML = ' البريد متاح';
+                errorDiv.className = 'error-message text-success';
+            }
+        } catch (error) {
+            console.error('Error checking email:', error);
+        }
+    }
+
+    function openImagePicker() {
+        const fileInput = document.getElementById('profile-input');
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        
+        if (isMobile) {
+            const cameraInput = document.createElement('input');
+            cameraInput.type = 'file';
+            cameraInput.accept = 'image/jpeg,image/png,image/jpg,image/gif,image/webp';
+            cameraInput.capture = 'environment';
+            cameraInput.style.display = 'none';
+            cameraInput.onchange = (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    if (file.type.startsWith('image/')) {
+                        selectedFile = file;
+                        const reader = new FileReader();
+                        reader.onload = function(ev) {
+                            document.getElementById('preview').src = ev.target.result;
+                        };
+                        reader.readAsDataURL(selectedFile);
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(selectedFile);
+                        fileInput.files = dataTransfer.files;
+                    } else {
+                        alert(' يرجى اختيار ملف صورة فقط');
+                    }
+                }
+                document.body.removeChild(cameraInput);
+            };
+            document.body.appendChild(cameraInput);
+            cameraInput.click();
+        } else {
+            fileInput.click();
+        }
+    }
+
+    function previewImage(event) {
+        if (event.target.files && event.target.files[0]) {
+            const file = event.target.files[0];
+            if (file.type.startsWith('image/')) {
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const output = document.getElementById('preview');
+                    output.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('يرجى اختيار ملف صورة فقط');
+                event.target.value = '';
+            }
+        }
+    }
+
+    document.querySelector('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const submitBtn = document.querySelector('.btn-main');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'جاري التسجيل...';
+        submitBtn.disabled = true;
+        
+        const name = document.getElementById('fullname').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const password_confirmation = document.getElementById('password_confirmation').value;
+        
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('email', email);
+        formData.append('password', password);
+        formData.append('password_confirmation', password_confirmation);
+        
+        const fileInput = document.getElementById('profile-input');
+        if (fileInput.files.length > 0) {
+            formData.append('profile_image', fileInput.files[0]);
+        } else if (selectedFile) {
+            formData.append('profile_image', selectedFile);
+        }
+        
+        try {
+            const response = await fetch(`${API_URL}/register`, {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                localStorage.setItem('auth_token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                
+                alert(
+                    '✓ تم إنشاء الحساب بنجاح!\n\n' +
+                    'تم إرسال رابط التفعيل إلى بريدك الإلكتروني:\n' +
+                    email + '\n\n' +
+                    'لتفعيل حسابك:\n' +
+                    'افتح بريدك الإلكتروني\n' +
+                    'ابحث عن رسالة من "وعي"\n' +
+                    'اضغط على رابط التفعيل\n\n' +
+                    'سيتم نقلك الآن إلى صفحة تسجيل الدخول'
+                );
+                
+                window.location.href = 'Login.html';
+            } else {
+                if (data.errors) {
+                    const errors = Object.values(data.errors).flat().join('\n');
+                    alert(' خطأ في البيانات:\n' + errors);
+                } else {
+                    alert(' ' + (data.message || 'حدث خطأ أثناء إنشاء الحساب'));
+                }
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('خطأ في الاتصال بالخادم\n\nتأكد من تشغيل Laravel على المنفذ 8000');
+        } finally {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+<div id="pwa-install-banner" style="display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#2C4A4A; color:white; padding:16px 24px; border-radius:16px; box-shadow:0 10px 40px rgba(0,0,0,0.3); z-index:99999; width:90%; max-width:400px; text-align:center; font-family:'Cairo',sans-serif; direction:rtl;">
+    <div style="display:flex; align-items:center; gap:12px; justify-content:center; margin-bottom:8px;">
+        <img src="icons/icon-72x72.png" alt="واعي" style="width:40px; height:40px; border-radius:8px;">
+        <div style="text-align:right;">
+            <p style="font-weight:bold; font-size:14px; color:white; margin:0;">ثبّت تطبيق واعي</p>
+            <p style="font-size:11px; color:#92B775; margin:0;">استمتع بتجربة أسرع</p>
+        </div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:8px;">
+        <button onclick="installPWA()" style="background:#92B775; color:white; border:none; padding:10px 30px; border-radius:12px; font-weight:bold; font-size:14px; cursor:pointer; flex:1;">
+            تثبيت
+        </button>
+        <button onclick="closeInstallBanner()" style="background:transparent; color:white; border:1px solid rgba(255,255,255,0.2); padding:10px 20px; border-radius:12px; font-size:13px; cursor:pointer; opacity:0.7;">
+            تخطي
+        </button>
+    </div>
+</div>
+
+<script>
+    let deferredPrompt = null;
+    let installBannerShown = false;
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!installBannerShown) {
+            document.getElementById('pwa-install-banner').style.display = 'block';
+            installBannerShown = true;
+        }
+    });
+
+    // Close the PWA installation bar
+    function closeInstallBanner() {
+        document.getElementById('pwa-install-banner').style.display = 'none';
+        installBannerShown = false;
+    }
+
+    // Install the application as a Progressive Web App (PWA)
+    async function installPWA() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const result = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            closeInstallBanner();
+        }
+    }
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('sw.js');
+        });
+    }
+</script>
+
+</body>
+</html>
