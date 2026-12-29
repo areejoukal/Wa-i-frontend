@@ -26,3 +26,9 @@
     window.escapeHtml = escapeHtml;
     window.escapeAttribute = escapeHtml;
 })();
+// صورة افتراضية محلية بالحرف الأول، دون إرسال اسم المستخدم لخدمة خارجية
+window.WAEI_CONFIG.avatarFor = function (name) {
+  const initial = (name || 'م').trim().charAt(0) || 'م';
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#2C4A4A'/><text x='50%' y='54%' font-size='90' fill='#ffffff' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif'>${initial}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+};
