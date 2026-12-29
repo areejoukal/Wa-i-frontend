@@ -1140,7 +1140,6 @@ function getFallbackIcon(action) {
                 greeting.innerHTML = `مرحباً، <span id="user-name">${userData.name}</span>! ما هي <span class="text-accent">خططك</span> اليوم؟`;
             }
             
-            console.log(`تم تحميل اسم المستخدم: ${userData.name}`);
         }
     } catch (e) {
         console.error('خطأ في تحميل بيانات المستخدم:', e);
@@ -2376,7 +2375,6 @@ async function diagnoseMoodAPI() {
     
     console.log('تشخيص API المزاج...');
     console.log(`اليوم: ${today}`);
-    console.log(`Token: ${token ? 'موجود ' : 'غير موجود '}`);
     
     try {
         console.log('1. اختبار GET /mood/weekly');

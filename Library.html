@@ -2157,7 +2157,6 @@ async function deleteChallengeFromDate(challengeId, date) {
         }
 
         console.log('حذف التحدي #' + challengeId + ' من التاريخ:', date);
-        console.log('التوكن موجود:', token.substring(0, 20) + '...');
 
         let formattedDate = date;
         if (date && date.includes('T')) {

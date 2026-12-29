@@ -257,8 +257,6 @@ async function socialLogin(provider) {
                     };
                     localStorage.setItem('user', JSON.stringify(userWithImage));
                     
-                    console.log('تم تخزين بيانات المستخدم:', userData);
-                    console.log('صورة المستخدم:', userData.profile_image_url);
                     
                     alert('✓ تم تسجيل الدخول بنجاح عبر ' + provider);
                     window.location.href = 'Dashboard.html';
