@@ -15,6 +15,7 @@
     <link rel="shortcut icon" href="icons/icon-72x72.png">
 
 <title>وعي - تسجيل الدخول</title>
+<script src="assets/js/config.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
@@ -132,10 +133,10 @@
 <div class="social-btn" onclick="socialLogin('google')">G</div>
 
 </div>
-<p class="mt-6 text-sm opacity-70">ليس لديك حساب؟ <a class="underline text-white" href="register.html">سجل الآن</a></p>
+<p class="mt-6 text-sm opacity-70">ليس لديك حساب؟ <a class="underline text-white" href="Register.html">سجل الآن</a></p>
 </div>
 <script>
-const API_URL = 'http://localhost:8000/api';
+const API_URL = window.WAEI_CONFIG.apiBase;
 
 function togglePassword(inputId) {
     const input = document.getElementById(inputId);
@@ -242,6 +243,8 @@ async function socialLogin(provider) {
             );
             
             window.addEventListener('message', async (event) => {
+                const expectedOrigin = window.WAEI_CONFIG.apiOrigin || window.location.origin;
+                if (event.origin !== expectedOrigin) return;
                 if (event.data && event.data.type === 'social-login-success') {
                     const userData = event.data.user;
                     

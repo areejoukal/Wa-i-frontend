@@ -14,6 +14,7 @@
 
 
 <title>وعي - إنشاء حساب</title>
+<script src="assets/js/config.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&amp;display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
@@ -251,10 +252,10 @@
 </div>
 <button class="btn-main" type="submit">تسجيل</button>
 </form>
-<p class="text-sm text-center opacity-70 mt-4">لديك حساب بالفعل؟ <a class="underline" href="login.html">دخول</a></p>
+<p class="text-sm text-center opacity-70 mt-4">لديك حساب بالفعل؟ <a class="underline" href="Login.html">دخول</a></p>
 </div>
 <script>
-    const API_URL = 'http://localhost:8000/api';
+    const API_URL = window.WAEI_CONFIG.apiBase;
     let selectedFile = null;
 
     function togglePassword(inputId) {

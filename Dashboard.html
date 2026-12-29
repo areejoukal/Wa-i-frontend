@@ -15,6 +15,7 @@
     <link rel="shortcut icon" href="icons/icon-72x72.png">
 
 <title>لوحة التحكم - واعي</title>
+<script src="assets/js/config.js"></script>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="assets/sounds/sounds.js"></script>
 <script>
@@ -702,19 +703,10 @@ function playWelcomeSound() {
 
 <script>
 
-const API_BASE = 'http://127.0.0.1:8000/api';
-const urlParams = new URLSearchParams(window.location.search);
-const token = urlParams.get('token');
-const user = urlParams.get('user');
-
-let currentWeekStart = null; 
+const API_BASE = window.WAEI_CONFIG.apiBase;
+// لا نقرأ التوكن من رابط الصفحة أبدا؛ الجلسة من localStorage فقط.
+let currentWeekStart = null;
 let currentDisplayDate = getTodayDate();
-
-if (token && user) {
-    localStorage.setItem('auth_token', token);
-    localStorage.setItem('user', user);
-    window.history.replaceState({}, document.title, window.location.pathname);
-}
 
 
 const notificationCache = new Map();
@@ -1137,7 +1129,7 @@ function getFallbackIcon(action) {
             
             const greeting = document.getElementById('greeting-header');
             if (greeting) {
-                greeting.innerHTML = `مرحباً، <span id="user-name">${userData.name}</span>! ما هي <span class="text-accent">خططك</span> اليوم؟`;
+                greeting.innerHTML = `مرحباً، <span id="user-name">${escapeHtml(userData.name)}</span>! ما هي <span class="text-accent">خططك</span> اليوم؟`;
             }
             
         }
@@ -1539,7 +1531,7 @@ function showToast(message, type = 'success') {
     
     if (message.includes('\n')) {
         const lines = message.split('\n');
-        toast.innerHTML = lines.map(line => `<div style="padding: 1px 0;">${line}</div>`).join('');
+        toast.innerHTML = lines.map(line => `<div style="padding: 1px 0;">${escapeHtml(line)}</div>`).join('');
     } else {
         toast.innerText = message;
     }
@@ -1895,7 +1887,7 @@ function updateEventsListFromAPI(events) {
                         <span class="event-title-text">${displayTitle}</span>
                         ${isCompleted ? '' : ''}
                     </h5>
-                    <p class="text-[10px] opacity-70 text-white/70">${event.time || 'وقت غير محدد'} ${event.description ? '- ' + event.description : ''}</p>
+                    <p class="text-[10px] opacity-70 text-white/70">${event.time || 'وقت غير محدد'} ${event.description ? '- ' + escapeHtml(event.description) : ''}</p>
                 </div>
                 <button class="p-1 hover:bg-white/10 rounded-lg transition-colors context-trigger" onclick="toggleContextMenu(event, this)">
                     <span class="material-symbols-outlined text-sm opacity-50 text-white">more_vert</span>
@@ -2349,7 +2341,7 @@ function getMoodLabel(moodLevel) {
 
 //Examining raw mood data from the API (for diagnosis)
 async function inspectRawData() {
-    const response = await fetch('http://127.0.0.1:8000/api/mood/weekly', {
+    const response = await fetch(window.WAEI_CONFIG.apiBase + '/mood/weekly', {
         headers: {
             'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
             'Accept': 'application/json'
@@ -2708,8 +2700,8 @@ function renderTasksFromAPI(tasks) {
                  data-task-name="${task.title}"
                  data-task-id="${task.id}">
                 <div class="flex flex-col gap-0.5 flex-1">
-                    <h5 class="text-xs font-bold text-gray-800 ${isCompleted ? 'line-through' : ''}">${task.title}</h5>
-                    <p class="text-[10px] text-gray-400 font-medium">${task.time || 'وقت غير محدد'} ${displayCategory ? '· ' + displayCategory : ''}</p>
+                    <h5 class="text-xs font-bold text-gray-800 ${isCompleted ? 'line-through' : ''}">${escapeHtml(task.title)}</h5>
+                    <p class="text-[10px] text-gray-400 font-medium">${task.time || 'وقت غير محدد'} ${displayCategory ? '· ' + escapeHtml(displayCategory) : ''}</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button class="task-toggle-btn w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all duration-200 ${isCompleted ? 'border-accent bg-accent shadow-sm shadow-accent/20' : 'border-gray-300 bg-white hover:border-accent hover:bg-accent/5'} active:scale-95"
@@ -2741,6 +2733,7 @@ async function handleAchievementUpdate() {
 }
 
 window.addEventListener('message', function(event) {
+    if (window.location.protocol !== 'file:' && event.origin !== window.location.origin) return;
     if (event.data === 'refreshDashboard') {
         console.log('تحديث Dashboard من Library');
         fetchTasksFromAPI();
@@ -3617,8 +3610,8 @@ function renderEventsFromAPI(events) {
     container.innerHTML = events.map(event => `
         <div class="bg-white/5 p-4 rounded-xl flex items-center justify-between backdrop-blur-sm border border-white/10 shadow-inner group hover:bg-white/10 transition-all scheduled-event-item" data-event-id="${event.id}">
             <div class="text-right">
-                <h5 class="text-xs font-bold text-white"><span class="event-title-text">${event.title}</span></h5>
-                <p class="text-[10px] opacity-70 text-white/70">${event.time || ''} ${event.description ? '- ' + event.description : ''}</p>
+                <h5 class="text-xs font-bold text-white"><span class="event-title-text">${escapeHtml(event.title)}</span></h5>
+                <p class="text-[10px] opacity-70 text-white/70">${event.time || ''} ${event.description ? '- ' + escapeHtml(event.description) : ''}</p>
             </div>
             <button class="p-1 hover:bg-white/10 rounded-lg transition-colors context-trigger" onclick="toggleContextMenu(event, this)">
                 <span class="material-symbols-outlined text-sm opacity-50 text-white">more_vert</span>
@@ -4540,7 +4533,7 @@ function renderBrainDumpsList(brainDumps) {
     container.innerHTML = brainDumps.map(dump => `
         <div class="bg-white/5 rounded-xl p-3 flex items-start gap-3 group hover:bg-white/10 transition-all" data-dump-id="${dump.id}">
             <div class="flex-1">
-                <p class="text-xs text-white/80 font-medium">${dump.content}</p>
+                <p class="text-xs text-white/80 font-medium">${escapeHtml(dump.content)}</p>
                 <span class="text-[8px] text-white/40">${new Date(dump.created_at).toLocaleDateString('ar')}</span>
             </div>
             <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -4977,7 +4970,7 @@ async function handleChatSend() {
     
     const userDiv = document.createElement('div');
     userDiv.className = 'bg-gray-100/80 rounded-2xl p-4 text-[11px] font-medium leading-relaxed text-gray-800 mr-auto max-w-[80%] mb-3';
-    userDiv.innerHTML = `<p class="font-cairo">${message}</p>`;
+    userDiv.innerHTML = `<p class="font-cairo">${escapeHtml(message)}</p>`;
     container.appendChild(userDiv);
     container.scrollTop = container.scrollHeight;
     input.value = '';
@@ -5025,10 +5018,10 @@ async function handleChatSend() {
         aiDiv.className = 'bg-primary/5 rounded-2xl p-4 text-[11px] font-medium leading-relaxed text-gray-700 mb-3';
         
         if (result.success) {
-            aiDiv.innerHTML = `<p class="font-cairo" style="white-space: pre-line;">${result.data.response}</p>`;
+            aiDiv.innerHTML = `<p class="font-cairo" style="white-space: pre-line;">${escapeHtml(result.data.response)}</p>`;
         } else {
             aiDiv.className = 'bg-red-50 rounded-2xl p-4 text-[11px] font-medium leading-relaxed text-red-600 mb-3';
-            aiDiv.innerHTML = `<p class="font-cairo">${result.data.response}</p>`;
+            aiDiv.innerHTML = `<p class="font-cairo">${escapeHtml(result.data.response)}</p>`;
         }
         
         container.appendChild(aiDiv);
@@ -5451,8 +5444,8 @@ function renderTasksForDate(tasks, dateStr) {
                      data-challenge-id="${task.challenge_id || ''}"
                      data-date="${task.date || dateStr}">
                     <div class="flex flex-col gap-0.5 flex-1">
-                        <h5 class="text-xs font-bold text-gray-800">${task.title}</h5>
-                        <p class="text-[10px] text-gray-400 font-medium">${task.time || 'وقت غير محدد'} ${displayCategory ? '· ' + displayCategory : ''}</p>
+                        <h5 class="text-xs font-bold text-gray-800">${escapeHtml(task.title)}</h5>
+                        <p class="text-[10px] text-gray-400 font-medium">${task.time || 'وقت غير محدد'} ${displayCategory ? '· ' + escapeHtml(displayCategory) : ''}</p>
                         ${task.challenge_id ? `<span class="text-[8px] text-accent font-bold">من التحديات</span>` : ''}
                     </div>
                     <div class="flex items-center gap-2">
@@ -5488,7 +5481,7 @@ function renderTasksForDate(tasks, dateStr) {
                                  data-challenge-id="${task.challenge_id || ''}"
                                  data-date="${task.date || dateStr}">
                                 <div class="flex flex-col gap-0.5 flex-1">
-                                    <h5 class="text-xs font-bold text-gray-500 line-through">${task.title}</h5>
+                                    <h5 class="text-xs font-bold text-gray-500 line-through">${escapeHtml(task.title)}</h5>
                                     <p class="text-[10px] text-gray-400 font-medium">${task.time || 'وقت غير محدد'}</p>
                                     ${task.challenge_id ? `<span class="text-[8px] text-accent font-bold">من التحديات</span>` : ''}
                                 </div>
@@ -8629,7 +8622,7 @@ function updateReflectionMessage(message) {
     const question = document.getElementById('reflection-question');
     if (!question) return;
     
-    question.innerHTML = message;
+    question.innerHTML = escapeHtml(message);
 }
 
 // Open the contemplation window
@@ -8669,7 +8662,7 @@ function updateReflectionMessage(message) {
     const question = document.getElementById('reflection-question');
     if (!question) return;
     
-    question.innerHTML = message;
+    question.innerHTML = escapeHtml(message);
 }
 
 // Open the contemplation window
@@ -9654,8 +9647,8 @@ function displayNotifications(notifications) {
                         ${iconHTML}
                     </div>
                     <div class="text-right flex-1 min-w-0">
-                        <p class="text-[11px] font-bold text-gray-800 font-cairo">${titleText}</p>
-                        ${messageText ? `<p class="text-[9px] text-gray-600 mt-0.5 font-medium">${messageText}</p>` : ''}
+                        <p class="text-[11px] font-bold text-gray-800 font-cairo">${escapeHtml(titleText)}</p>
+                        ${messageText ? `<p class="text-[9px] text-gray-600 mt-0.5 font-medium">${escapeHtml(messageText)}</p>` : ''}
                         <p class="text-[8px] text-gray-300 mt-0.5">${time}</p>
                     </div>
                     ${!isRead ? `<div class="w-2 h-2 rounded-full bg-accent shrink-0 mt-1"></div>` : ''}
@@ -9770,7 +9763,7 @@ async function loadUserProfile() {
     }
 
     try {
-        const response = await fetch('http://localhost:8000/api/user', {
+        const response = await fetch(window.WAEI_CONFIG.apiBase + '/user', {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -9786,7 +9779,7 @@ async function loadUserProfile() {
             localStorage.setItem('user', JSON.stringify(user));
             const currentImg = document.getElementById('user-avatar');
             const currentSrc = currentImg ? currentImg.src : '';
-            const newUrl = user.profile_image ? `http://localhost:8000/storage/avatars/${user.profile_image}` : '';
+            const newUrl = user.profile_image ? `${window.WAEI_CONFIG.apiOrigin}/storage/avatars/${user.profile_image}` : '';
             
             if (newUrl && currentSrc !== newUrl) {
                 displayUserProfile(user);
@@ -9826,24 +9819,24 @@ function displayUserProfile(user) {
             finalUrl = imageUrl;
         } 
         else if (imageUrl.startsWith('/storage')) {
-            finalUrl = `http://localhost:8000${imageUrl}`;
+            finalUrl = `${window.WAEI_CONFIG.apiOrigin}${imageUrl}`;
         }
         else if (imageUrl.startsWith('avatars/')) {
-            finalUrl = `http://localhost:8000/storage/${imageUrl}`;
+            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/${imageUrl}`;
         }
         else if (imageUrl.includes('avatars/')) {
             const filename = imageUrl.split('/').pop();
-            finalUrl = `http://localhost:8000/storage/avatars/${filename}`;
+            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/avatars/${filename}`;
         }
         else if (imageUrl.includes('profile_images/')) {
             const filename = imageUrl.split('/').pop();
-            finalUrl = `http://localhost:8000/storage/profile_images/${filename}`;
+            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/profile_images/${filename}`;
         }
         else if (imageUrl.includes('googleusercontent.com')) {
             finalUrl = imageUrl;
         }
         else {
-            finalUrl = `http://localhost:8000/storage/profile_images/${imageUrl}`;
+            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/profile_images/${imageUrl}`;
         }
     }
     
@@ -9913,6 +9906,7 @@ if (document.readyState === 'complete') {
 }
 
 window.addEventListener('message', function(event) {
+    if (window.location.protocol !== 'file:' && event.origin !== window.location.origin) return;
     if (event.data === 'refreshDashboard') {
         console.log('تحديث Dashboard من Library');
         fetchTasksFromAPI();
@@ -10268,7 +10262,7 @@ async function saveProfileChanges() {
             
             const greetingEl = document.getElementById('greeting-header');
             if (greetingEl) {
-                greetingEl.innerHTML = `مرحباً، <span id="user-name">${name}</span>! ما هي <span class="text-accent">خططك</span> اليوم؟`;
+                greetingEl.innerHTML = `مرحباً، <span id="user-name">${escapeHtml(name)}</span>! ما هي <span class="text-accent">خططك</span> اليوم؟`;
             }
             
             showToast('تم تحديث الملف الشخصي بنجاح!', 'success');
