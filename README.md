@@ -1,102 +1,121 @@
+<div align="center">
+
+<img src="icons/icon-192x192.png" width="96" alt="Waei logo">
+
 # Waei (وعي) — Frontend PWA
 
-Waei is a Progressive Web App that helps people build self-awareness and
-reduce digital distraction: daily tasks, mood tracking, challenges,
-achievements, a calendar with reminders, a mental brain-dump box, and an
-AI assistant, in one Arabic right-to-left experience.
+**A calm Arabic home for your day: tasks, mood, challenges, and reflection, with an AI assistant that knows your own data.**
 
-This repository is the **frontend**. The Laravel API it talks to lives in
-[Wa-i-backend](https://github.com/areejoukal/Wa-i-backend).
+![PWA](https://img.shields.io/badge/PWA-installable-2C4A4A)
+![Arabic RTL](https://img.shields.io/badge/Arabic-RTL-92B775)
+![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E)
+![Graduation project](https://img.shields.io/badge/Graduation%20project-99%25-2C4A4A)
+
+[Backend API](https://github.com/areejoukal/Wa-i-backend) ·
+[Portfolio](https://areej.is-a.dev/) ·
+[GitHub](https://github.com/areejoukal) ·
+[LinkedIn](https://www.linkedin.com/in/areejoukal/)
+
+</div>
 
 > Waei was built by **Areej Oukal**, a Full Stack Developer, as her
 > graduation project at the Islamic University of Gaza, where it received
-> a grade of **99%**. It is not publicly deployed yet.
->
-> Portfolio: https://areej.is-a.dev/ ·
-> GitHub: https://github.com/areejoukal ·
-> LinkedIn: https://www.linkedin.com/in/areejoukal/
+> a grade of **99%**. It is not publicly deployed yet; this repository is
+> the reviewed and hardened version of the graduation code.
 
 ## The problem
 
-Attention is scattered across apps, so tasks, mood, and habits never
-meet in one picture. Waei's frontend is designed as a calm daily home:
-open it, see today, log your mood, finish a small task, and reflect —
-with an AI assistant that knows your own data.
+Attention is scattered across apps, so tasks, mood, and habits never meet
+in one picture. Waei's frontend is designed as a calm daily home: open it,
+see today, log your mood, finish a small task, and reflect — with an AI
+assistant that answers from your own data instead of generic advice.
+
+## Features
+
+- **Daily dashboard** — today's tasks, mood check-in, calendar, and
+  achievements in one view
+- **Challenges library** — multi-day challenges with per-day progress
+- **AI assistant** — chat, reflections, and suggestions grounded in the
+  user's own tasks and mood
+- **Notifications and reminders** — unread counts and scheduled reminders
+- **Installable PWA** — manifest, service worker, and offline page
+  fallback for app pages (data actions still need a connection)
+- **Arabic RTL first** — full right-to-left layout with the Cairo font
 
 ## Pages
 
 | Page | Purpose |
 | --- | --- |
-| `index.html` | Entry point, redirects to the landing page |
-| `LP.html` | Landing page |
-| `Splash.html` | Splash / session check |
+| `index.html` | Entry point: onboarding on first visit, then the landing page |
+| `Splash.html` | Onboarding cards and session check |
+| `LP.html` | Landing page: problem, features, team |
 | `Login.html`, `Register.html` | Authentication, including social login |
 | `forgot-password.html`, `reset-password.html` | Password recovery |
 | `Dashboard.html` | Tasks, mood, calendar, achievements, AI chat, notifications |
 | `Library.html` | Challenges library and progress |
 | `offline.html` | Offline fallback page |
 
-Plus `manifest.json`, `sw.js`, and app icons for installable PWA basics,
-and `assets/js/config.js` as the single place for API configuration and
-HTML escaping helpers.
+Shared pieces: `assets/js/config.js` is the single place for API
+configuration and HTML escaping helpers, `manifest.json` and `sw.js`
+provide the PWA layer, and `icons/` holds the app icons.
 
-## Tech
+## Tech stack
 
-- Plain HTML, CSS, and JavaScript (no build step)
-- Tailwind CSS via CDN, Cairo font, Arabic RTL layout
-- REST calls to the Laravel API with a Sanctum Bearer token
-- Service worker and web app manifest for PWA install basics
+| Layer | Choice |
+| --- | --- |
+| Markup and logic | HTML, vanilla JavaScript |
+| Styling | Tailwind CSS (CDN) with custom CSS variables |
+| Fonts and icons | Cairo, IBM Plex Sans Arabic, Material Symbols |
+| PWA | Web App Manifest + Service Worker |
+| API | Laravel REST API in [Wa-i-backend](https://github.com/areejoukal/Wa-i-backend) |
 
-## How it connects to the backend
+## How it connects
 
-All API addresses come from `assets/js/config.js`:
+```mermaid
+flowchart LR
+    A[Waei PWA<br/>this repository] -->|REST + Bearer token| B[Laravel API<br/>Wa-i-backend]
+    B --> C[(MySQL)]
+    B --> D[AI provider<br/>optional, with local fallback]
+```
 
-- **Locally** (pages opened as files, or served from `localhost` /
-  `127.0.0.1`): the frontend calls `http://localhost:8000/api`, so run
-  the backend with `php artisan serve` first.
-- **Deployed on the same domain as the API**: it uses the relative path
-  `/api`, no change needed.
-- **Deployed on a different domain**: edit the production branch of
-  `apiBase`/`apiOrigin` in `assets/js/config.js` to the backend URL, and
-  set `FRONTEND_URL` in the backend `.env` to this frontend's origin so
-  social login can return its result safely.
-
-User data and AI replies are escaped before being inserted into the
-page, social-login messages are accepted only from the expected API
-origin, and tokens are never read from the page URL.
+The API base URL is resolved in one place, `assets/js/config.js`: locally
+it points to `http://localhost:8000/api`, and when the frontend is deployed
+on the same domain as the API it uses the relative `/api` path. No page
+hardcodes a server address.
 
 ## Run locally
 
-1. Start the backend (see the backend README):
-   `php artisan serve` in Wa-i-backend.
-2. Serve this folder with any static server, for example:
+```bash
+git clone https://github.com/areejoukal/Wa-i-frontend.git
+cd Wa-i-frontend
+python3 -m http.server 5500
+# open http://localhost:5500
+```
 
-   ```bash
-   npx serve .
-   ```
+For real data, run the backend as well and keep it on port 8000, or edit
+the API base in `assets/js/config.js`.
 
-   Opening the HTML files directly also works for local development.
-3. Open the landing page and register; verify your email, then log in.
+## Security notes
 
-## Honest limits
+This codebase went through a full security review in December 2026.
+User content is escaped before rendering, social-login messages are
+accepted only from the expected origin, tokens are never accepted from the
+URL, and default avatars are generated locally so user names are not sent
+to third-party services.
 
-- Graduation project, not a launched product; no public users yet.
-- The PWA basics (manifest, icons, service worker, offline page) exist,
-  but offline data sync is not implemented: tasks need a connection.
-- Dashboard and Library are large single files from the graduation
-  build; splitting them into shared modules is planned polish, not done
-  yet.
-- Before production, the backend's Laravel version must be upgraded
-  (see the backend README checklist).
+## Known limits and roadmap
+
+- Tailwind still loads from CDN; building it locally is the next step
+- A few landing-page images (team photos) are externally hosted
+- Offline mode covers app pages only, with no offline data sync
+- Remember-me is implemented in the backend; wiring the frontend
+  checkbox to it is pending
 
 ## Author
 
-**Areej Oukal** — Full Stack Developer building bilingual (Arabic/English)
-web apps with Laravel, React, and MySQL.
+**Areej Oukal** — Full Stack Developer building bilingual websites and web
+apps with Laravel, React, and MySQL.
 
-- Website: https://areej.is-a.dev/
-- GitHub: https://github.com/areejoukal
-- LinkedIn: https://www.linkedin.com/in/areejoukal/
-## Polish notes (December 2026 review)
-
-Duplicate function definitions and debug console logs were removed, the PWA caches app pages for offline browsing only (no offline data sync), accessibility basics were improved (viewport, zoom, labels, autocomplete), and notification polling pauses while the tab is hidden. Tailwind still loads from CDN and some images are externally hosted; building Tailwind locally is a future step.
+[Portfolio](https://areej.is-a.dev/) ·
+[GitHub](https://github.com/areejoukal) ·
+[LinkedIn](https://www.linkedin.com/in/areejoukal/)
