@@ -2,6 +2,7 @@
 
 <html dir="rtl" lang="ar">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta charset="utf-8"/>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2C4A4A">
@@ -111,9 +112,9 @@
 </div>
 <h2 class="text-2xl font-bold mb-6">تسجيل الدخول</h2>
 <form>
-<input class="input-field" id="email" placeholder="البريد الإلكتروني" type="email"/>
+<input class="input-field" id="email" placeholder="البريد الإلكتروني" type="email" autocomplete="email"/>
 <div class="password-wrapper">
-<input class="input-field" id="password" placeholder="كلمة المرور" type="password"/>
+<input class="input-field" id="password" placeholder="كلمة المرور" type="password" autocomplete="current-password"/>
 <button class="toggle-password" onclick="togglePassword('password')" type="button">
 <i class="fa-regular fa-eye"></i>
 </button>
@@ -130,7 +131,7 @@
 <p class="text-sm opacity-60 mb-4">أو سجل الدخول عبر</p>
 <div class="flex justify-center gap-4">
 
-<div class="social-btn" onclick="socialLogin('google')">G</div>
+<button type="button" class="social-btn" aria-label="تسجيل الدخول عبر Google" onclick="socialLogin('google')">G</button>
 
 </div>
 <p class="mt-6 text-sm opacity-70">ليس لديك حساب؟ <a class="underline text-white" href="Register.html">سجل الآن</a></p>

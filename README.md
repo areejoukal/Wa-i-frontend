@@ -97,3 +97,6 @@ web apps with Laravel, React, and MySQL.
 - Website: https://areej.is-a.dev/
 - GitHub: https://github.com/areejoukal
 - LinkedIn: https://www.linkedin.com/in/areejoukal/
+## Polish notes (December 2026 review)
+
+Duplicate function definitions and debug console logs were removed, the PWA caches app pages for offline browsing only (no offline data sync), accessibility basics were improved (viewport, zoom, labels, autocomplete), and notification polling pauses while the tab is hidden. Tailwind still loads from CDN and some images are externally hosted; building Tailwind locally is a future step.

@@ -1,109 +1,58 @@
-const CACHE_NAME = 'waei-cache-v1';
+// وعي - Service Worker: يخزن صفحات التطبيق للتصفح دون اتصال فقط، دون مزامنة بيانات.
+const CACHE_NAME = 'waei-cache-v2';
 const STATIC_ASSETS = [
-  'Dashboard.html',
-  'Login.html',
-  'Library.html',
-  'Register.html',
-  'forgot-password.html',
-  'reset-password.html',
-  'Splash.html',
-  'offline.html',
-  'manifest.json',
-  
-  'https://cdn.tailwindcss.com?plugins=forms,container-queries',
-  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap',
-  'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap'
+  './', 'index.html', 'LP.html', 'Dashboard.html', 'Login.html', 'Library.html',
+  'Register.html', 'forgot-password.html', 'reset-password.html', 'Splash.html',
+  'offline.html', 'manifest.json', 'assets/js/config.js', 'assets/sounds/sounds.js',
+  'icons/icon-48x48.png', 'icons/icon-72x72.png', 'icons/icon-96x96.png',
+  'icons/icon-144x144.png', 'icons/icon-192x192.png', 'icons/icon-512x512.png'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log('تخزين الملفات الأساسية...');
-        return cache.addAll(STATIC_ASSETS).catch(err => {
-          console.warn('بعض الملفات فشل تحميلها:', err);
-        });
-      })
-      .then(() => {
-        console.log('تم التثبيت بنجاح');
-        return self.skipWaiting();
-      })
+      .then(cache => Promise.allSettled(STATIC_ASSETS.map(url => cache.add(url))))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cache => {
-          if (cache !== CACHE_NAME) {
-            console.log('🗑️ حذف الكاش القديم:', cache);
-            return caches.delete(cache);
-          }
-        })
-      );
-    })
-    .then(() => {
-      console.log('✅ تم التنشيط بنجاح');
-      return self.clients.claim();
-    })
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', event => {
-  const request = event.request;
-  
-  if (request.url.includes('google-analytics') || 
-      request.url.includes('analytics')) {
-    return;
-  }
-  
-  if (request.url.includes('/api/')) {
-    event.respondWith(fetch(request));
-    return;
-  }
-
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.pathname.includes('/api/')) return; // بيانات API من الشبكة دائما
   event.respondWith(
     fetch(request)
       .then(response => {
-        const responseClone = response.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(request, responseClone);
-        });
+        if (response && response.ok && url.origin === self.location.origin) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
         return response;
       })
-      .catch(() => {
-        return caches.match(request)
-          .then(cachedResponse => {
-            if (cachedResponse) {
-              return cachedResponse;
-            }
-            return caches.match('offline.html');
-          });
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === 'navigate') return caches.match('offline.html');
+        return Response.error();
       })
   );
 });
 
 self.addEventListener('push', event => {
-  const data = event.data.json();
-  const options = {
-    body: data.body,
-    icon: 'icons/icon-192x192.png',
-    badge: 'icons/icon-72x72.png',
-    vibrate: [200, 100, 200],
-    data: {
-      url: data.url || '/'
-    }
-  };
-  
-  event.waitUntil(
-    self.registration.showNotification(data.title, options)
-  );
-});
-
-self.addEventListener('notificationclick', event => {
-  event.notification.close();
-  event.waitUntil(
-    clients.openWindow(event.notification.data.url)
-  );
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
+  const title = data.title || 'وعي';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || 'لديك تذكير جديد',
+    icon: 'icons/icon-192x192.png'
+  }));
 });

@@ -1,8 +1,8 @@
 {
-  "name": " وعي لتعزيز الإدراك الذاتي ومواجهة التشتت الذهني ",
+  "name": "وعي لتعزيز الإدراك الذاتي ومواجهة التشتت الذهني",
   "short_name": "وعي",
   "description": "تطبيق لإدارة المهام والوعي الذاتي",
-  "start_url": "/Graduation/Graduation/frontend/LP.html",
+  "start_url": "./LP.html",
   "display": "standalone",
   "background_color": "#2C4A4A",
   "theme_color": "#2C4A4A",
@@ -44,5 +44,7 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "scope": "./",
+  "id": "./LP.html"
 }

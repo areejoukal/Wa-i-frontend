@@ -2,7 +2,7 @@
 <html class="scroll-smooth" dir="rtl" lang="ar">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2C4A4A">
     <meta name="mobile-web-app-capable" content="yes">
@@ -485,20 +485,13 @@
             </button>
         </div>
     </div>
-</div>>
+</div>
 
 <script>
 const API_BASE = window.WAEI_CONFIG.apiBase;
 // لا نقرأ التوكن من رابط الصفحة أبدا؛ الجلسة من localStorage فقط.
 
 //Get today's date in YYYY-MM-DD format.
-function getTodayDate() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
 
 //Date display format
 function formatDateDisplay(dateStr) {
@@ -588,7 +581,6 @@ async function apiRequest(endpoint, method = 'GET', data = null) {
 
 //Update library data
 async function refreshLibraryData() {
-    console.log('تحديث بيانات المكتبة...');
     
     try {
         const token = getToken();
@@ -602,19 +594,12 @@ async function refreshLibraryData() {
             fetchUserChallengeProgress()
         ]);
         
-        console.log('التقدم المستلم:', progress);
-        console.log('التحديات المستلمة:', challenges.map(c => c.title));
 
         challengesData = challenges.map(challenge => {
             const challengeId = challenge.id;
             const prog = progress[challengeId] || {};
             const isAdded = prog.is_added === true;
             
-            console.log(`تحديث التحدي #${challengeId}:`, {
-                title: challenge.title,
-                completed_days: prog.completed_days || 0,
-                isAdded: isAdded
-            });
             
             return {
                 ...challenge,
@@ -624,10 +609,6 @@ async function refreshLibraryData() {
             };
         });
         
-        console.log('تم تحديث البيانات:');
-        console.log(`   - التحديات المضافة: ${challengesData.filter(c => c.isAdded).length}`);
-        console.log(`   - إجمالي التحديات: ${challengesData.length}`);
-        console.log(`   - تقدم التحديات:`, challengesData.map(c => `${c.title}: ${c.completed}/7`).join(', '));
 
         renderChallenges(currentFilter, document.getElementById('search-input')?.value || '');
         
@@ -833,7 +814,6 @@ async function openTimePicker(challengeId) {
         });
         
         const data = await response.json();
-        console.log('التواريخ المستلمة للتذكير:', data);
         
         let datesHTML = '';
         let allDates = [];
@@ -871,7 +851,6 @@ async function openTimePicker(challengeId) {
                 const firstDate = allDates[0].date_formatted || allDates[0].date;
                 selectedReminderDate = firstDate;
                 challenge.selectedReminderDate = firstDate;
-                console.log(`التاريخ الافتراضي المختار: ${firstDate}`);
             }
             
         } else {
@@ -879,7 +858,7 @@ async function openTimePicker(challengeId) {
             datesHTML = `
                 <div class="mt-3 space-y-2">
                     <label class="block text-xs font-bold text-gray-500 mr-1">اختر التاريخ للتذكير:</label>
-                    <div class="flex flex-wrap gap-2" id="date-options">
+                    <div class="flex flex-wrap gap-2" id="date-options-2">
                         <button class="date-option-btn px-3 py-2 rounded-xl text-xs font-bold bg-accent text-white"
                                 data-date="${today}"
                                 onclick="selectDateForReminder(${challengeId}, '${today}', this)">
@@ -954,9 +933,6 @@ function selectDateForReminder(challengeId, date, button) {
         challenge.selectedReminderDate = formattedDate;
     }
     
-    console.log(`التاريخ الأصلي: ${date}`);
-    console.log(`التاريخ بعد التنسيق: ${formattedDate}`);
-    console.log(`selectedReminderDate = ${selectedReminderDate}`);
 }
 
 //Set the time wheels to a specific time.
@@ -1023,7 +999,6 @@ function getSelectedTime() {
     const min = document.querySelector('#minute-picker .picker-item.active')?.dataset.val || '00';
     const period = document.querySelector('#period-picker .picker-item.active')?.dataset.val || 'ص';
     
-    console.log('الوقت المحدد:', hour, min, period);
     
     let hour24 = parseInt(hour);
     if (period === 'م' && hour24 !== 12) {
@@ -1042,7 +1017,6 @@ function saveTime() {
     const min = document.querySelector('#minute-picker .picker-item.active')?.dataset.val || '00';
     const period = document.querySelector('#period-picker .picker-item.active')?.dataset.val || 'ص';
     
-    console.log('الوقت المحدد:', hour, min, period);
     
     if (!hour || !min || !period) {
         showToast('يرجى اختيار وقت صحيح', 'warning');
@@ -1054,9 +1028,6 @@ function saveTime() {
     if (currentChallengeId) {
         const targetDate = selectedReminderDate || getTodayDate();
         
-        console.log(`التاريخ المستخدم للتذكير: ${targetDate}`);
-        console.log(`الوقت: ${timeStr}`);
-        console.log(`التحدي: ${currentChallengeId}`);
 
         if (!targetDate) {
             showToast('يرجى اختيار تاريخ أولاً', 'warning');
@@ -1121,7 +1092,6 @@ async function updateReminderForDate(challengeId, timeStr, targetDate) {
                 );
                 
                 playSoundForNotification('reminder');
-                console.log('تم إرسال إشعار ضبط التذكير');
             } catch (e) {
                 console.warn('فشل في إرسال الإشعار:', e);
             }
@@ -1152,7 +1122,6 @@ async function updateReminderForDate(challengeId, timeStr, targetDate) {
 //Fetch all challenges from the API
 async function fetchChallenges() {
     try {
-        console.log('جلب التحديات...');
         const token = getToken();
         
         if (!token) {
@@ -1176,7 +1145,6 @@ async function fetchChallenges() {
             if (retryResponse.ok) {
                 const data = await retryResponse.json();
                 if (data.success) {
-                    console.log('تم جلب التحديات بعد إعادة المحاولة:', data.data?.length);
                     return data.data || [];
                 }
             }
@@ -1190,7 +1158,6 @@ async function fetchChallenges() {
         }
         
         const data = await response.json();
-        console.log('بيانات التحديات:', data);
         
         if (data.success) {
             return data.data || [];
@@ -1204,15 +1171,15 @@ async function fetchChallenges() {
     }
 }
 
+function toggleAvatarZoom() { const m=document.getElementById('avatar-zoom-modal'); if (m) m.classList.toggle('hidden'); }
+
 window.addEventListener('message', function(event) {
     if (window.location.protocol !== 'file:' && event.origin !== window.location.origin) return;
     if (event.data === 'refreshLibrary') {
-        console.log('تحديث مكتبة التحديات من Dashboard');
         refreshLibraryData();
     }
     
     if (event.data === 'challengeDeleted' || event.data === 'challengeAdded') {
-        console.log('تغيير في التحديات، تحديث المكتبة');
         setTimeout(refreshLibraryData, 500);
     }
 });
@@ -1222,28 +1189,23 @@ async function fetchUserChallengeProgress() {
     try {
         const user = getCurrentUser();
         if (!user || !user.id) {
-            console.log('لا يوجد مستخدم مسجل');
             return {};
         }
         
-        console.log(`جلب تحديات المستخدم ${user.id}...`);
         
         const response = await fetch(`${API_BASE}/challenges/user/${user.id}`, {
             headers: getHeaders()
         });
         
         if (response.status === 404) {
-            console.log('لا توجد تحديات للمستخدم');
             return {};
         }
         
         if (!response.ok) {
-            console.log(`فشل في جلب تحديات المستخدم: ${response.status}`);
             return {};
         }
         
         const data = await response.json();
-        console.log('تحديات المستخدم (الخام):', data);
         
         if (!data.success) {
             return {};
@@ -1292,7 +1254,6 @@ async function fetchUserChallengeProgress() {
             };
         }
         
-        console.log('التقدم المبني (بعد الجمع):', finalProgress);
         return finalProgress;
         
     } catch (error) {
@@ -1304,7 +1265,6 @@ async function fetchUserChallengeProgress() {
 // Remove a challenge from the user's library (user_challenges)
 async function removeChallengeFromUserChallenges(challengeId) {
     try {
-        console.log(`جاري حذف التحدي #${challengeId} من user_challenges...`);
         
         const response = await fetch(`${API_BASE}/challenges/remove/${challengeId}`, {
             method: 'DELETE',
@@ -1314,12 +1274,10 @@ async function removeChallengeFromUserChallenges(challengeId) {
         const data = await response.json();
         
         if (data.success) {
-            console.log(`تم حذف التحدي #${challengeId} من user_challenges`);
             
             const index = challengesData.findIndex(c => c.id === challengeId);
             if (index !== -1) {
                 challengesData.splice(index, 1);
-                console.log(`تم إزالة التحدي من القائمة المحلية`);
             }
             
             renderChallenges(currentFilter, document.getElementById('search-input')?.value || '');
@@ -1338,7 +1296,6 @@ async function removeChallengeFromUserChallenges(challengeId) {
 //Synchronizing tasks with the challenges library
 async function syncTasksToLibrary() {
     try {
-        console.log(' جاري مزامنة المهام مع مكتبة التحديات...');
         
         const token = localStorage.getItem('auth_token');
         if (!token) {
@@ -1352,9 +1309,7 @@ async function syncTasksToLibrary() {
             return;
         }
         
-        console.log(`المستخدم: ${user.name} (ID: ${user.id})`);
         
-        console.log('جلب المهام...');
         const tasksRes = await fetch(window.WAEI_CONFIG.apiBase + '/tasks?user_id=' + user.id, {
             headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' }
         });
@@ -1366,17 +1321,13 @@ async function syncTasksToLibrary() {
         }
         
         const tasks = tasksData.data || [];
-        console.log(`عدد المهام: ${tasks.length}`);
         
-        console.log('جلب التحديات...');
         const challengesRes = await fetch(window.WAEI_CONFIG.apiBase + '/challenges', {
             headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' }
         });
         const challengesData = await challengesRes.json();
         const challenges = challengesData.success ? challengesData.data || [] : [];
-        console.log(`عدد التحديات: ${challenges.length}`);
         
-        console.log('جلب تحديات المستخدم...');
         const userChallengesRes = await fetch(`${window.WAEI_CONFIG.apiBase}/challenges/user/${user.id}`, {
             headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' }
         });
@@ -1388,7 +1339,6 @@ async function syncTasksToLibrary() {
                 ? (userChallengesData.data || []).map(uc => uc.challenge_id)
                 : [];
         }
-        console.log(`تحديات موجودة: ${existingIds.length}`);
         
         let added = 0;
         let created = 0;
@@ -1418,7 +1368,6 @@ async function syncTasksToLibrary() {
                     
                     const addData = await addRes.json();
                     if (addData.success) {
-                        console.log(`تم ربط التحدي "${task.title}"`);
                         added++;
                     }
                 }
@@ -1441,7 +1390,6 @@ async function syncTasksToLibrary() {
                     
                     const createData = await createRes.json();
                     if (createData.success) {
-                        console.log(`تم إنشاء التحدي "${task.title}"`);
                         created++;
                         
                         const addRes = await fetch(window.WAEI_CONFIG.apiBase + '/challenges/user/add', {
@@ -1460,7 +1408,6 @@ async function syncTasksToLibrary() {
                         
                         const addData = await addRes.json();
                         if (addData.success) {
-                            console.log(`تم ربط التحدي "${task.title}"`);
                             added++;
                         }
                     }
@@ -1470,7 +1417,6 @@ async function syncTasksToLibrary() {
             }
         }
         
-        console.log(`اكتملت المزامنة: تم إضافة ${added} تحدي، تم إنشاء ${created} تحدي`);
         
         if (added > 0 || created > 0) {
             localStorage.setItem('library_needs_refresh', 'true');
@@ -1507,7 +1453,6 @@ async function addChallengeToTasks(challengeId, reminderTime = null, targetDate 
             return;
         }
 
-        console.log(`${reminderTime ? 'إضافة تحدي مع تذكير' : 'إضافة تحدي'} "${challenge.title}" ليوم ${date}`);
 
         const user = getCurrentUser();
         if (!user) {
@@ -1528,7 +1473,6 @@ async function addChallengeToTasks(challengeId, reminderTime = null, targetDate 
         const isAlreadyAdded = checkData.exists;
 
         if (isAlreadyAdded && reminderTime) {
-            console.log(`تحديث التذكير للتحدي "${challenge.title}" ليوم ${date} إلى ${reminderTime}`);
             
             const updateResponse = await fetch(`${API_BASE}/challenges/${challengeId}/reminder`, {
                 method: 'PUT',
@@ -1560,7 +1504,6 @@ async function addChallengeToTasks(challengeId, reminderTime = null, targetDate 
                     );
                     
                     playSoundForNotification('reminder');
-                    console.log('تم إرسال إشعار ضبط التذكير');
                 } catch (e) {
                     console.warn('فشل في إرسال الإشعار:', e);
                 }
@@ -1622,7 +1565,6 @@ async function addChallengeToTasks(challengeId, reminderTime = null, targetDate 
                     );
 
                     playSoundForNotification('add');
-                    console.log('تم إرسال إشعار إضافة التحدي مع التذكير');
                 } catch (e) {
                     console.warn('فشل في إرسال الإشعار:', e);
                 }
@@ -1694,11 +1636,9 @@ async function fetchAllChallengesFromLibrary() {
 //Update achievement after adding a challenge
 async function updateAchievementAfterAddingChallenge() {
     try {
-        console.log('تحديث الإنجاز بعد إضافة تحدي...');
         
         const tasksData = await apiRequest('/tasks/today', 'GET');
         if (!tasksData.success) {
-            console.log('فشل في جلب المهام');
             return;
         }
         
@@ -1712,7 +1652,6 @@ async function updateAchievementAfterAddingChallenge() {
             if (percentage > 100) percentage = 100;
         }
         
-        console.log(`نسبة الإنجاز الجديدة: ${percentage}% (${completedTasks}/${totalTasks})`);
         
         const today = getTodayDate();
         
@@ -1763,7 +1702,6 @@ async function updateAchievementAfterAddingChallenge() {
                     category: 'daily'
                 });
                 if (result.success) {
-                    console.log(`تم تحديث الإنجاز إلى ${percentage}%`);
                 }
             } catch (error) {
                 console.error('خطأ في تحديث الإنجاز:', error);
@@ -1775,7 +1713,6 @@ async function updateAchievementAfterAddingChallenge() {
                         category: 'daily'
                     });
                     if (newResult.success) {
-                        console.log(`تم إعادة إنشاء الإنجاز إلى ${percentage}%`);
                     }
                 } catch (e2) {
                     console.error('فشل إعادة الإنشاء:', e2);
@@ -1789,24 +1726,20 @@ async function updateAchievementAfterAddingChallenge() {
                     category: 'daily'
                 });
                 if (result.success) {
-                    console.log(`تم إنشاء إنجاز جديد: ${percentage}%`);
                 }
             } catch (error) {
                 console.error('خطأ في إنشاء الإنجاز:', error);
             }
         } else {
-            console.log(`نسبة الإنجاز 0%، لا حاجة للإنجاز`);
             if (todayAchievement && todayAchievement.id) {
                 try {
                     await apiRequest(`/achievements/${todayAchievement.id}`, 'DELETE');
-                    console.log(`تم حذف الإنجاز (0%)`);
                 } catch (e) {
                     console.error('فشل حذف الإنجاز:', e);
                 }
             }
         }
         
-        console.log('تم تحديث الإنجاز بنجاح');
         
     } catch (error) {
         console.error('خطأ في تحديث الإنجاز:', error);
@@ -1842,10 +1775,8 @@ async function verifyToken() {
         
         if (response.status === 200) {
             const data = await response.json();
-            console.log('التوكن صحيح، المستخدم:', data.data?.name);
             return true;
         } else {
-            console.log('التوكن غير صحيح');
             return false;
         }
     } catch (error) {
@@ -1860,7 +1791,6 @@ async function removeChallengeFromTasks(challengeId) {
         const challenge = challengesData.find(c => c.id === challengeId);
         const challengeTitle = challenge?.title || 'تحدي';
         
-        console.log(`إزالة التحدي #${challengeId}: "${challengeTitle}"`);
         
         const response = await fetch(`${API_BASE}/challenges/remove/${challengeId}`, {
             method: 'DELETE',
@@ -1870,8 +1800,6 @@ async function removeChallengeFromTasks(challengeId) {
         const data = await response.json();
         
         if (data.success) {
-            console.log(`تم إزالة التحدي #${challengeId} من user_challenges`);
-            console.log(`تم حذف ${data.data?.deleted_tasks || 0} مهمة مرتبطة`);
 
             if (challenge) {
                 challenge.isAdded = false;
@@ -1886,7 +1814,6 @@ async function removeChallengeFromTasks(challengeId) {
                     window.opener.postMessage('refreshDashboard', '*');
                     window.opener.postMessage('refreshTasks', '*');
                 } catch(e) {
-                    console.log('لا يمكن تحديث Dashboard');
                 }
             }
 
@@ -1898,7 +1825,6 @@ async function removeChallengeFromTasks(challengeId) {
                     headers: getHeaders()
                 });
             } catch (e) {
-                console.log('فشل في تحديث Dashboard:', e);
             }
             
             await createNotification(
@@ -1989,17 +1915,6 @@ let challengesData = [];
 let currentFilter = 'all';
 
 //Changing the challenge category to Arabic
-function getCategoryTag(category) {
-    const map = {
-        'digital': 'أوفلاين',
-        'behavioral': 'تطوير عادات',
-        'inner': 'دينية',
-        'intellectual': 'كتابة وتفكير',
-        'physical': 'صحة وجسد',
-        'all': 'الكل'
-    };
-    return map[category] || 'عام';
-}
 
 let selectedChallengeIdForDelete = null;
 
@@ -2038,7 +1953,6 @@ async function openChallengeDatesModal(challengeId) {
         });
         
         const data = await response.json();
-        console.log('التواريخ المستلمة:', data);
         
         if (data.success && data.dates && data.dates.length > 0) {
             listEl.innerHTML = data.dates.map(dateInfo => {
@@ -2118,8 +2032,6 @@ async function verifyTokenBeforeDelete() {
         
         if (response.ok) {
             const data = await response.json();
-            console.log('المستخدم:', data.data?.name);
-            console.log('الدور:', data.data?.role);
             return true;
         } else {
             console.error('التوكن غير صالح');
@@ -2143,14 +2055,12 @@ async function deleteChallengeFromDate(challengeId, date) {
             return;
         }
 
-        console.log('حذف التحدي #' + challengeId + ' من التاريخ:', date);
 
         let formattedDate = date;
         if (date && date.includes('T')) {
             formattedDate = date.split('T')[0];
         }
         
-        console.log('التاريخ بعد التنسيق:', formattedDate);
 
         const url = window.WAEI_CONFIG.apiBase + '/challenges/remove-from-date';
 
@@ -2164,8 +2074,6 @@ async function deleteChallengeFromDate(challengeId, date) {
         });
 
         const data = await response.json();
-        console.log('حالة الاستجابة:', response.status);
-        console.log('بيانات الاستجابة:', data);
 
         if (response.status === 401) {
             alert('انتهت صلاحية الجلسة، الرجاء تسجيل الدخول مرة أخرى');
@@ -2226,12 +2134,6 @@ async function deleteChallengeFromDate(challengeId, date) {
                     challenge.scheduledTime = null;
                 }
                 
-                console.log(`بعد الحذف: "${challenge.title}"`, {
-                    completed: challenge.completed,
-                    totalCompleted: challenge.totalCompleted,
-                    isAdded: challenge.isAdded,
-                    dates_count: challenge.dates?.length || 0
-                });
             }
             
             await loadChallengeDatesFromServer(challengeId);
@@ -2249,7 +2151,6 @@ async function deleteChallengeFromDate(challengeId, date) {
                     window.opener.postMessage('refreshDashboard', '*');
                     window.opener.postMessage('refreshTasks', '*');
                 } catch(e) {
-                    console.log('لا يمكن تحديث Dashboard');
                 }
             }
             
@@ -2281,7 +2182,6 @@ async function loadChallengeDatesFromServer(challengeId) {
         });
         
         const data = await response.json();
-        console.log('التواريخ المستلمة من الخادم:', data);
         
         if (data.success && data.dates) {
             const challenge = challengesData.find(c => c.id === challengeId);
@@ -2301,10 +2201,6 @@ async function loadChallengeDatesFromServer(challengeId) {
                 challenge.dateCount = challenge.dates.length;
                 challenge.isAdded = challenge.dates.length > 0;
                 
-                console.log(`تم تحديث التواريخ للتحدي "${challenge.title}":`, {
-                    dates_count: challenge.dates.length,
-                    totalCompleted: challenge.totalCompleted
-                });
             }
         }
         
@@ -2419,7 +2315,6 @@ function renderChallenges(filter = 'all', searchQuery = '') {
             const hasDates = allDates.length > 0 || challenge.isAdded;
             const scheduledTime = allDates.length > 0 ? allDates[0].scheduled_time : null;
             
-            console.log(`التحدي: ${challenge.title}, الإجمالي: ${finalTotal} أيام (${allDates.length} تواريخ), hasDates: ${hasDates}`);
             
             uniqueChallenges.push({
                 ...challenge,
@@ -2451,7 +2346,6 @@ function renderChallenges(filter = 'all', searchQuery = '') {
         const hasDates = challenge.allDates && challenge.allDates.length > 0;
         const allDates = challenge.allDates || [];
         
-        console.log(`عرض التحدي: ${challenge.title}, المكتمل: ${completedDays}/7, مضاف: ${isAdded}, hasDates: ${hasDates}, عدد التواريخ: ${allDates.length}`);
 
         card.className = `challenge-card group glass p-5 rounded-bento flex flex-col justify-between hover:shadow-xl transition-all duration-300 ${isAdded ? 'border-accent/40 bg-accent/5' : ''}`;
         
@@ -2550,7 +2444,6 @@ async function removeChallengeFromDate(challengeId) {
             return;
         }
 
-        console.log(`حذف التحدي #${challengeId} ليوم ${targetDate}`);
 
         const response = await fetch(`${API_BASE}/challenges/remove-from-date`, {
             method: 'DELETE',
@@ -2613,7 +2506,6 @@ function getCategoryTag(category) {
 //Completing a day of the challenge
 async function toggleDayCompletion(challengeId, dayIndex) {
     try {
-        console.log(`محاولة إكمال اليوم ${dayIndex + 1} للتحدي ${challengeId}`);
         
         const challenge = challengesData.find(c => c.id === challengeId);
         if (!challenge) {
@@ -2633,7 +2525,6 @@ async function toggleDayCompletion(challengeId, dayIndex) {
             return;
         }
         
-        console.log(`إرسال طلب إكمال اليوم ${dayIndex + 1} للتاريخ ${targetDate}...`);
         
         const response = await fetch(`${API_BASE}/challenges/complete/${challengeId}`, {
             method: 'POST',
@@ -2645,7 +2536,6 @@ async function toggleDayCompletion(challengeId, dayIndex) {
         });
         
         const data = await response.json();
-        console.log('استجابة إكمال اليوم:', data);
         
         if (data.success) {
             challenge.completed = Math.min(challenge.completed + 1, 7);
@@ -2680,7 +2570,7 @@ async function toggleDayCompletion(challengeId, dayIndex) {
             
             showToast(`تم إكمال اليوم ${dayIndex + 1} بنجاح! (${challenge.completed}/7)`, 'success');
 
-            localStorage.setItem('challenges_data_' + Date.now(), JSON.stringify(challengesData));
+            Object.keys(localStorage).filter(k => k.startsWith('challenges_data_')).forEach(k => localStorage.removeItem(k)); localStorage.setItem('challenges_data_' + Date.now(), JSON.stringify(challengesData));
 
             renderChallenges(currentFilter, document.getElementById('search-input')?.value || '');
 
@@ -2708,78 +2598,6 @@ async function toggleDayCompletion(challengeId, dayIndex) {
 }
 
 //Updating progress circles for a specific challenge
-function updateChallengeCircles(challengeId) {
-    const challenge = challengesData.find(c => c.id === challengeId);
-    if (!challenge) {
-        console.warn(`التحدي #${challengeId} غير موجود`);
-        return;
-    }
-
-    const cards = document.querySelectorAll('.challenge-card');
-    let targetCard = null;
-    
-    for (const card of cards) {
-        const titleEl = card.querySelector('h4');
-        if (titleEl && titleEl.textContent.trim() === challenge.title) {
-            targetCard = card;
-            break;
-        }
-    }
-    
-    if (!targetCard) {
-        console.warn(`بطاقة التحدي "${challenge.title}" غير موجودة في DOM، إعادة رسم كامل`);
-        renderChallenges(currentFilter, document.getElementById('search-input')?.value || '');
-        return;
-    }
-
-    const dotsContainer = targetCard.querySelector('.dots-container');
-    if (!dotsContainer) {
-        console.warn(`حاوية الدوائر غير موجودة`);
-        return;
-    }
-    
-    const completedDays = challenge.completed || 0;
-    const isAdded = challenge.isAdded || false;
-    
-    let dotsHTML = '';
-    for (let i = 0; i < 7; i++) {
-        if (i < completedDays) {
-            dotsHTML += `
-                <div class="w-full max-w-[40px] aspect-square rounded-full bg-forest-green flex items-center justify-center text-white shadow-sm transition-transform hover:scale-105 cursor-pointer" 
-                     onclick="uncompleteDay(${challenge.id}, ${i})"
-                     title="إلغاء إكمال اليوم ${i+1}">
-                    <span class="text-[10px] font-bold">✓</span>
-                </div>`;
-        } else if (isAdded) {
-            dotsHTML += `
-                <div class="w-full max-w-[40px] aspect-square rounded-full border-2 border-accent bg-accent/10 flex items-center justify-center shadow-md hover:shadow-lg cursor-pointer hover:scale-110 transition-all"
-                     onclick="toggleDayCompletion(${challenge.id}, ${i})"
-                     title="اليوم ${i+1} - اضغط لإكمال التحدي">
-                    
-                </div>`;
-        } else {
-            dotsHTML += `
-                <div class="w-full max-w-[40px] aspect-square rounded-full border-2 border-gray-200 bg-gray-50/50 transition-all cursor-not-allowed opacity-40"
-                     title="أضف التحدي أولاً">
-                </div>`;
-        }
-    }
-
-    const progressText = targetCard.querySelector('.text-forest-green');
-    if (progressText) {
-        progressText.textContent = `أنجزت ${completedDays} أيام`;
-    }
-
-    dotsContainer.style.opacity = '0.5';
-    dotsContainer.style.transition = 'opacity 0.3s ease';
-    dotsContainer.innerHTML = dotsHTML;
-    
-    setTimeout(() => {
-        dotsContainer.style.opacity = '1';
-    }, 100);
-    
-    console.log(`تم تحديث دوائر التقدم للتحدي #${challengeId} (${completedDays}/7)`);
-}
 
 function updateChallengeCircles(challengeId) {
     const challenge = challengesData.find(c => c.id === challengeId);
@@ -2850,19 +2668,16 @@ function updateChallengeCircles(challengeId) {
         dotsContainer.style.opacity = '1';
     }, 100);
     
-    console.log(`تم تحديث دوائر التقدم للتحدي #${challengeId} (${completedDays}/7)`);
 }
 
 //Fetch notifications from the API
 async function fetchNotifications() {
     try {
-        console.log('جلب الإشعارات...');
         const response = await fetch(`${API_BASE}/notifications`, {
             headers: getHeaders()
         });
         
         if (response.status === 401) {
-            console.log('غير مصرح، تخطي جلب الإشعارات');
             return [];
         }
         
@@ -2870,7 +2685,6 @@ async function fetchNotifications() {
         
         if (data.success) {
             const notifications = data.data || [];
-            console.log(`تم جلب ${notifications.length} إشعار`);
 
             const currentUnreadCount = notifications.filter(n => !n.is_read).length;
 
@@ -2878,7 +2692,6 @@ async function fetchNotifications() {
 
             if (currentUnreadCount > previousUnreadCount) {
                 const newCount = currentUnreadCount - previousUnreadCount;
-                console.log(`${newCount} إشعارات جديدة`);
 
                 try {
                     if (typeof playSoundForNotification === 'function') {
@@ -2886,7 +2699,6 @@ async function fetchNotifications() {
                     } else if (typeof soundPlayer !== 'undefined' && soundPlayer) {
                         if (soundPlayer.getSoundsStatus()) {
                             soundPlayer.playNotificationSound();
-                            console.log('تم تشغيل صوت الإشعار');
                         }
                     }
                 } catch (e) {
@@ -2912,7 +2724,6 @@ async function fetchNotifications() {
 //Update achievement for a specific date
 async function updateAchievementForDate(date) {
     try {
-        console.log(`تحديث الإنجاز للتاريخ: ${date}`);
         
         const tasksResponse = await fetch(`${API_BASE}/tasks?date=${date}`, {
             headers: getHeaders()
@@ -2920,7 +2731,6 @@ async function updateAchievementForDate(date) {
         const tasksData = await tasksResponse.json();
         
         if (!tasksData.success) {
-            console.log('فشل في جلب المهام');
             return;
         }
         
@@ -2933,7 +2743,6 @@ async function updateAchievementForDate(date) {
             percentage = Math.round((completedTasks / totalTasks) * 100);
         }
         
-        console.log(`نسبة الإنجاز: ${percentage}% (${completedTasks}/${totalTasks})`);
         
         const achievementsRes = await fetch(`${API_BASE}/achievements/weekly`, {
             headers: getHeaders()
@@ -2962,14 +2771,12 @@ async function updateAchievementForDate(date) {
                 date: date,
                 category: 'daily'
             });
-            console.log(`تم تحديث الإنجاز إلى ${percentage}%`);
         } else if (percentage > 0) {
             await apiRequest('/achievements/store', 'POST', {
                 percentage: percentage,
                 date: date,
                 category: 'daily'
             });
-            console.log(`تم إنشاء إنجاز جديد: ${percentage}%`);
         }
         
     } catch (error) {
@@ -3043,15 +2850,12 @@ function displayNotifications(notifications) {
 window.addEventListener('message', function(event) {
     if (window.location.protocol !== 'file:' && event.origin !== window.location.origin) return;
     if (event.data === 'refreshDashboard') {
-        console.log('تحديث Dashboard من Library');
-        fetchTasks();
+        fetchTasksFromAPI();
         fetchChallenges();
-        updateStats();
     }
     
     if (event.data === 'refreshTasks') {
-        console.log('تحديث المهام فقط');
-        fetchTasks();
+        fetchTasksFromAPI();
     }
 });
 
@@ -3191,7 +2995,6 @@ function getModalSelectedTime() {
     const min = document.querySelector('#minute-picker-modal .picker-item.active')?.dataset.val || '00';
     const period = document.querySelector('#period-picker-modal .picker-item.active')?.dataset.val || 'ص';
     
-    console.log(' الوقت المحدد من الـ Modal:', hour, min, period);
 
     let hour24 = parseInt(hour);
     if (period === 'م' && hour24 !== 12) {
@@ -3239,7 +3042,6 @@ async function createNotification(title, message, icon = '', type = 'system') {
     try {
         const token = getToken();
         if (!token) {
-            console.log('لا يوجد توكن، تخطي إنشاء الإشعار');
             return;
         }
 
@@ -3254,7 +3056,6 @@ async function createNotification(title, message, icon = '', type = 'system') {
             }
         };
         
-        console.log('إرسال إشعار:', notificationData);
         
         const response = await fetch(`${API_BASE}/notifications`, {
             method: 'POST',
@@ -3263,10 +3064,8 @@ async function createNotification(title, message, icon = '', type = 'system') {
         });
         
         const data = await response.json();
-        console.log('استجابة الإشعار:', response.status, data);
         
         if (data.success) {
-            console.log('تم إنشاء الإشعار:', title);
             playSoundForNotification(type);
             await fetchNotifications();
         } else {
@@ -3294,7 +3093,6 @@ function playSoundForNotification(type) {
             const action = soundMap[type] || soundMap.notification;
             if (soundPlayer.getSoundsStatus()) {
                 action();
-                console.log(`تشغيل صوت لنوع: ${type}`);
             }
         } else {
             console.warn('soundPlayer غير موجود');
@@ -3352,7 +3150,6 @@ async function deleteChallengePermanently(challengeId) {
         const challenge = challengesData.find(c => c.id === challengeId);
         const challengeTitle = challenge?.title || 'تحدي';
         
-        console.log(`حذف نهائي للتحدي #${challengeId}: "${challengeTitle}"`);
         
         showToast('جاري حذف التحدي نهائياً...', 'info');
         
@@ -3364,7 +3161,6 @@ async function deleteChallengePermanently(challengeId) {
         const data = await response.json();
         
         if (data.success) {
-            console.log(`تم حذف التحدي #${challengeId} نهائياً`);
 
             const index = challengesData.findIndex(c => c.id === challengeId);
             if (index !== -1) {
@@ -3404,302 +3200,6 @@ async function deleteChallengePermanently(challengeId) {
 }
 
 //Launch the library page
-async function initLibrary() {
-    const token = getToken();
-    if (!token) {
-        showToast('الرجاء تسجيل الدخول أولاً', 'info');
-        setTimeout(() => window.location.href = 'Login.html', 2000);
-        return;
-    }
-    
-    const isValid = await verifyToken();
-    if (!isValid) {
-        showToast('جلسة غير صالحة، يرجى تسجيل الدخول مرة أخرى', 'error');
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('api_token');
-        localStorage.removeItem('user');
-        setTimeout(() => window.location.href = 'Login.html', 2000);
-        return;
-    }
-
-    resetLastCompletedDay();
-
-    const grid = document.getElementById('challenges-grid');
-    if (grid) {
-        grid.innerHTML = `
-            <div class="col-span-full flex justify-center items-center py-12">
-                <div class="spinner"></div>
-                <span class="mr-3 text-gray-500 font-medium">جاري تحميل التحديات...</span>
-            </div>
-        `;
-    }
-
-    console.log('بدء تحميل جميع البيانات معاً...');
-    
-    try {
-        const [userResponse, challenges, progress] = await Promise.all([
-            fetch(`${API_BASE}/user`, { headers: getHeaders() }),
-            fetchChallenges().catch(() => []),
-            fetchUserChallengeProgress().catch(() => ({}))
-        ]);
-        
-        console.log('تم تحميل جميع البيانات بنجاح!');
-        console.log(`   - التحديات: ${challenges?.length || 0}`);
-        console.log(`   - التقدم: ${Object.keys(progress || {}).length}`);
-
-        if (userResponse && userResponse.ok) {
-            const userData = await userResponse.json();
-            if (userData.success && userData.data) {
-                const user = userData.data;
-                localStorage.setItem('user', JSON.stringify(user));
-                
-                const avatar = document.getElementById('user-avatar');
-                if (avatar) {
-                    let imageUrl = user.profile_image || user.profile_image_url || user.avatar || user.picture;
-                    
-                    console.log('صورة المستخدم من الخادم:', imageUrl);
-                    
-                    let finalUrl = '';
-                    
-                    if (imageUrl) {
-                        if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-                            finalUrl = imageUrl;
-                        } else if (imageUrl.startsWith('/storage')) {
-                            finalUrl = `${window.WAEI_CONFIG.apiOrigin}${imageUrl}`;
-                        } else if (imageUrl.startsWith('avatars/')) {
-                            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/${imageUrl}`;
-                        } else if (imageUrl.startsWith('profile_images/')) {
-                            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/${imageUrl}`;
-                        } else if (imageUrl.includes('avatars/')) {
-                            const filename = imageUrl.split('/').pop();
-                            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/avatars/${filename}`;
-                        } else if (imageUrl.includes('profile_images/')) {
-                            const filename = imageUrl.split('/').pop();
-                            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/profile_images/${filename}`;
-                        } else if (imageUrl.includes('googleusercontent.com')) {
-                            finalUrl = imageUrl;
-                        } else {
-                            finalUrl = `${window.WAEI_CONFIG.apiOrigin}/storage/profile_images/${imageUrl}`;
-                        }
-                    }
-                    
-                    console.log('الرابط النهائي:', finalUrl);
-                    
-                    if (finalUrl) {
-                        avatar.src = finalUrl + `?t=${Date.now()}`;
-                        avatar.alt = `صورة ${user.name}`;
-                        avatar.onerror = function() {
-                            console.log('فشل تحميل الصورة من:', finalUrl);
-                            if (user.provider_name === 'google' || imageUrl?.includes('googleusercontent.com')) {
-                                this.src = imageUrl;
-                                this.onerror = function() {
-                                    this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
-                                    this.onerror = null;
-                                };
-                            } else {
-                                this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
-                                this.onerror = null;
-                            }
-                        };
-                    } else {
-                        avatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
-                    }
-                }
-                
-                const welcomeMsg = document.getElementById('welcome-message');
-                if (welcomeMsg && user.name) {
-                    welcomeMsg.textContent = `مرحباً ${user.name}! كيف يمكنني مساعدتكِ اليوم في رحلتكِ نحو الوعي والإنتاجية؟`;
-                }
-            }
-        } else {
-            const userData = JSON.parse(localStorage.getItem('user') || 'null');
-            if (userData && userData.name) {
-                const avatar = document.getElementById('user-avatar');
-                if (avatar) {
-                    avatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name)}&background=2C4A4A&color=fff&size=100&bold=true`;
-                }
-            }
-        }
-        
-        console.log('البيانات المستلمة للتحديات:', challenges);
-        console.log('بيانات التقدم المستلمة:', progress);
-        
-        if (challenges && challenges.length > 0) {
-            const challengeMap = new Map();
-            
-            for (const challenge of challenges) {
-                const title = challenge.title;
-                
-                if (!challengeMap.has(title)) {
-                    challengeMap.set(title, {
-                        ...challenge,
-                        completed: 0,
-                        isAdded: false,
-                        scheduledTime: null,
-                        dates: [],
-                        totalCompleted: 0,
-                        dateCount: 0
-                    });
-                }
-
-                const challengeId = challenge.id;
-                const prog = progress[challengeId] || {};
-                const isAdded = prog.is_added === true;
-                const completedDays = prog.completed_days || 0;
-                const dates = prog.dates || [];
-
-                const existing = challengeMap.get(title);
-                if (isAdded) {
-                    existing.isAdded = true;
-                    existing.totalCompleted += completedDays;
-                    existing.dateCount += dates.length || 1;
-                    if (prog.scheduled_time) {
-                        existing.scheduledTime = prog.scheduled_time;
-                    }
-                    if (dates && dates.length > 0) {
-                        for (const dateInfo of dates) {
-                            const dateExists = existing.dates.some(d => d.date === dateInfo.date);
-                            if (!dateExists) {
-                                existing.dates.push({
-                                    date: dateInfo.date,
-                                    completed_days: dateInfo.completed_days || 0,
-                                    scheduled_time: dateInfo.scheduled_time || null
-                                });
-                            }
-                        }
-                    } else if (isAdded) {
-                        const today = getTodayDate();
-                        const dateExists = existing.dates.some(d => d.date === today);
-                        if (!dateExists) {
-                            existing.dates.push({
-                                date: today,
-                                completed_days: completedDays,
-                                scheduled_time: prog.scheduled_time || null
-                            });
-                        }
-                    }
-                }
-            }
-
-            challengesData = Array.from(challengeMap.values()).map(item => {
-                let totalFromDates = 0;
-                for (const dateInfo of item.dates) {
-                    totalFromDates += (dateInfo.completed_days || 0);
-                }
-
-                const finalTotal = Math.max(item.totalCompleted, totalFromDates);
-
-                const completed = Math.min(finalTotal, 7);
-                
-                console.log(`تحديث التحدي المجمع: "${item.title}"`, {
-                    completed: completed,
-                    totalCompleted: finalTotal,
-                    isAdded: item.isAdded,
-                    dates_count: item.dates?.length || 0,
-                    scheduled_time: item.scheduledTime || null
-                });
-                
-                return {
-                    id: item.id,
-                    title: item.title,
-                    category: item.category,
-                    tag: item.tag,
-                    description: item.description,
-                    completed: completed,
-                    totalCompleted: finalTotal,
-                    isAdded: item.isAdded,
-                    scheduledTime: item.scheduledTime,
-                    dates: item.dates || [],
-                    dateCount: item.dates?.length || 0,
-                    allDates: item.dates || []
-                };
-            });
-            
-            console.log('البيانات النهائية للتحديات (مجمعة):', challengesData.map(c => ({
-                title: c.title,
-                completed: c.completed,
-                totalCompleted: c.totalCompleted,
-                isAdded: c.isAdded,
-                dates_count: c.dates?.length || 0
-            })));
-            
-            renderChallenges('all');
-            console.log('تم عرض جميع التحديات دفعة واحدة!');
-            console.log(`   - عدد التحديات المعروضة: ${challengesData.length}`);
-        } else {
-            if (grid) {
-                grid.innerHTML = `
-                    <div class="col-span-full flex flex-col items-center justify-center py-12 text-gray-400">
-                        <span class="material-symbols-outlined text-5xl mb-4">auto_stories</span>
-                        <p class="font-medium">لا توجد تحديات متاحة حالياً</p>
-                        <p class="text-sm text-gray-300">سجل دخولك أو انتظر تحديث التحديات</p>
-                    </div>
-                `;
-            }
-        }
-        
-    } catch (error) {
-        console.error('خطأ في تحميل البيانات:', error);
-        showToast('حدث خطأ في تحميل التحديات', 'error');
-        if (grid) {
-            grid.innerHTML = `
-                <div class="col-span-full flex flex-col items-center justify-center py-12 text-red-400">
-                    <span class="material-symbols-outlined text-5xl mb-4">error</span>
-                    <p class="font-medium">حدث خطأ في تحميل التحديات</p>
-                    <button onclick="location.reload()" class="mt-4 px-6 py-2 bg-primary text-white rounded-xl text-sm">إعادة المحاولة</button>
-                </div>
-            `;
-        }
-    }
-
-    fetchNotifications().catch(err => {
-        console.warn('خطأ في جلب الإشعارات (تم تجاهله):', err);
-    });
-
-    const filterButtons = document.querySelectorAll('.category-filter');
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            filterButtons.forEach(b => {
-                b.classList.remove('bg-primary', 'text-white', 'shadow-lg', 'shadow-primary/20', 'font-bold');
-                b.classList.add('bg-white', 'text-gray-500', 'font-medium', 'border', 'border-gray-100');
-            });
-            btn.classList.add('bg-primary', 'text-white', 'shadow-lg', 'shadow-primary/20', 'font-bold');
-            btn.classList.remove('bg-white', 'text-gray-500', 'font-medium', 'border', 'border-gray-100');
-            renderChallenges(btn.getAttribute('data-category'), document.getElementById('search-input').value);
-        });
-    });
-
-    const searchInput = document.getElementById('search-input');
-    if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            renderChallenges(currentFilter, e.target.value);
-        });
-    }
-
-    setupTimeWheels();
-    
-    updateLayoutMargins();
-    window.addEventListener('resize', updateLayoutMargins);
-    
-    setInterval(() => {
-        fetchNotifications().catch(err => {
-            console.warn('خطأ في تحديث الإشعارات (تم تجاهله):', err);
-        });
-    }, 30000);
-
-    fetchTodayEvents().catch(err => {
-        console.warn('خطأ في جلب الأحداث (تم تجاهله):', err);
-    });
-    
-    startConnectionMonitor();
-    syncTasksToLibrary().catch(err => {
-        console.warn('خطأ في المزامنة (تم تجاهله):', err);
-    });
-
-    startLastCompletedDayMonitor();
-
-    console.log('Library page initialized successfully');
-}
 
 if (localStorage.getItem('library_needs_refresh') === 'true') {
     localStorage.removeItem('library_needs_refresh');
@@ -3719,8 +3219,6 @@ if (localStorage.getItem('library_needs_refresh') === 'true') {
 
 //Send a message to the AI
 async function sendAIChat(message, context = 'general') {
-    console.log('رسالة المستخدم:', message);
-    console.log('السياق:', context);
     
     const user = getCurrentUser();
     const userId = user?.id || null;
@@ -3750,8 +3248,6 @@ async function sendAIChat(message, context = 'general') {
         };
     });
     
-    console.log(`التحديات في sendAIChat: ${challengeList.length} تحدي`);
-    console.log('التحديات النشطة:', challengeList.filter(c => c.isAdded).map(c => c.title));
     
     const completionRate = fullData.completionRate || 0;
     const totalTasks = fullData.totalTasks || 0;
@@ -3810,11 +3306,6 @@ async function sendAIChat(message, context = 'general') {
         user_data: userData
     };
     
-    console.log('الطلب المرسل:', {
-        hasChallenges: !!requestBody.user_data?.challenges,
-        challengesCount: requestBody.user_data?.challenges?.count || 0,
-        activeChallenges: requestBody.user_data?.challenges?.list?.filter(c => c.isAdded).length || 0
-    });
     
     try {
         const response = await fetch(`${API_BASE}/ai/chat`, {
@@ -3840,7 +3331,6 @@ async function sendAIChat(message, context = 'general') {
         }
         
         if (data.success) {
-            console.log('رد الذكاء الاصطناعي:', data.data);
             return {
                 success: true,
                 data: {
@@ -4076,10 +3566,8 @@ async function storeCalendarEvent(title, description, date, time, color = '#92B7
 // Fetch today's tasks from the API
 async function fetchTasksFromAPI() {
     try {
-        console.log('جلب مهام اليوم...');
         const data = await apiRequest('/tasks/today');
         if (data.success) {
-            console.log('تم جلب المهام:', data.data?.length || 0);
             return data;
         }
     } catch (e) {
@@ -4090,10 +3578,8 @@ async function fetchTasksFromAPI() {
 // Fetch calendar events from the API
 async function fetchCalendarEventsFromAPI(date) {
     try {
-        console.log('جلب الأحداث...');
         const data = await apiRequest(`/calendar/events?date=${date || getTodayDate()}`);
         if (data.success) {
-            console.log('تم جلب الأحداث:', data.data?.length || 0);
             return data;
         }
     } catch (e) {
@@ -4152,7 +3638,6 @@ async function handleChatSend() {
     
     const message = input.value.trim();
     if (!message) {
-        console.log('الرسالة فارغة');
         return;
     }
     
@@ -4162,7 +3647,6 @@ async function handleChatSend() {
         return;
     }
     
-    console.log('إرسال رسالة:', message);
     
     const userDiv = document.createElement('div');
     userDiv.className = 'bg-gray-100/80 rounded-2xl p-3 text-[11px] font-medium leading-relaxed text-gray-800 mr-auto max-w-[80%] mb-3';
@@ -4205,10 +3689,8 @@ async function handleChatSend() {
             context = 'challenges';
         }
         
-        console.log('السياق المحدد:', context);
         
         const result = await sendAIChat(message, context);
-        console.log('نتيجة الذكاء الاصطناعي:', result);
         
         typingDiv.remove();
         stopTypingAnimation();
@@ -4255,7 +3737,6 @@ async function getUserFullData() {
         const today = getTodayDate();
         const user = getCurrentUser();
         
-        console.log('جلب بيانات المستخدم:', user?.name || 'غير معروف');
         
         let todayTasks = [];
         let totalTasks = 0;
@@ -4273,7 +3754,6 @@ async function getUserFullData() {
                 completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
             }
         } catch (e) {
-            console.log('فشل جلب مهام اليوم:', e);
         }
         
         let moodLevel = null;
@@ -4303,7 +3783,6 @@ async function getUserFullData() {
                 }
             }
         } catch (e) {
-            console.log('فشل جلب المزاج:', e);
         }
         
         let achPercent = 0;
@@ -4328,7 +3807,6 @@ async function getUserFullData() {
                 achPercent = todayAchievement?.percentage || 0;
             }
         } catch (e) {
-            console.log(' فشل جلب الإنجازات:', e);
         }
         
         let brainDumps = [];
@@ -4341,7 +3819,6 @@ async function getUserFullData() {
                 brainDumps = dumpData.data || [];
             }
         } catch (e) {
-            console.log('فشل جلب التفريغات:', e);
         }
         
         let events = [];
@@ -4354,7 +3831,6 @@ async function getUserFullData() {
                 events = eventsData.data || [];
             }
         } catch (e) {
-            console.log('فشل جلب الأحداث:', e);
         }
         
         const challengeList = typeof challengesData !== 'undefined' ? challengesData : [];
@@ -4368,7 +3844,6 @@ async function getUserFullData() {
             };
         });
         
-        console.log(`التحديات في getUserFullData: ${challengeList.length} تحدي`);
         
         return {
             success: true,
@@ -4452,7 +3927,6 @@ function resetLastCompletedDay() {
             challengeId: null,
             dayIndex: null
         };
-        console.log('تم إعادة تعيين آخر يوم مكتمل لليوم الجديد');
     }
 }
 
@@ -4487,7 +3961,6 @@ async function initLibrary() {
         `;
     }
 
-    console.log('بدء تحميل جميع البيانات معاً...');
     
     try {
         const [userResponse, challenges, progress] = await Promise.all([
@@ -4496,9 +3969,6 @@ async function initLibrary() {
             fetchUserChallengeProgress().catch(() => ({}))
         ]);
         
-        console.log('تم تحميل جميع البيانات بنجاح!');
-        console.log(`   - التحديات: ${challenges?.length || 0}`);
-        console.log(`   - التقدم: ${Object.keys(progress || {}).length}`);
 
         if (userResponse && userResponse.ok) {
             const userData = await userResponse.json();
@@ -4510,7 +3980,6 @@ async function initLibrary() {
                 if (avatar) {
                     let imageUrl = user.profile_image || user.profile_image_url || user.avatar || user.picture;
                     
-                    console.log('صورة المستخدم من الخادم:', imageUrl);
                     
                     let finalUrl = '';
                     
@@ -4536,13 +4005,11 @@ async function initLibrary() {
                         }
                     }
                     
-                    console.log('الرابط النهائي:', finalUrl);
                     
                     if (finalUrl) {
                         avatar.src = finalUrl + `?t=${Date.now()}`;
                         avatar.alt = `صورة ${user.name}`;
                         avatar.onerror = function() {
-                            console.log('فشل تحميل الصورة من:', finalUrl);
                             if (user.provider_name === 'google' || imageUrl?.includes('googleusercontent.com')) {
                                 this.src = imageUrl;
                                 this.onerror = function() {
@@ -4574,8 +4041,6 @@ async function initLibrary() {
             }
         }
 
-        console.log('البيانات المستلمة للتحديات:', challenges);
-        console.log('بيانات التقدم المستلمة:', progress);
         
         if (challenges && challenges.length > 0) {
             const challengeMap = new Map();
@@ -4622,13 +4087,6 @@ async function initLibrary() {
             challengesData = Array.from(challengeMap.values()).map(item => {
                 const completed = Math.min(item.totalCompleted, 7);
                 
-                console.log(`تحديث التحدي: "${item.title}"`, {
-                    completed: completed,
-                    totalCompleted: item.totalCompleted,
-                    isAdded: item.isAdded,
-                    dates_count: item.dates?.length || 0,
-                    scheduled_time: item.scheduledTime || null
-                });
                 
                 return {
                     id: item.id,
@@ -4645,17 +4103,8 @@ async function initLibrary() {
                 };
             });
             
-            console.log('البيانات النهائية للتحديات (مجمعة):', challengesData.map(c => ({
-                title: c.title,
-                completed: c.completed,
-                totalCompleted: c.totalCompleted,
-                isAdded: c.isAdded,
-                dates_count: c.dates?.length || 0
-            })));
             
             renderChallenges('all');
-            console.log('تم عرض جميع التحديات دفعة واحدة!');
-            console.log(`   - عدد التحديات المعروضة: ${challengesData.length}`);
         } else {
             if (grid) {
                 grid.innerHTML = `
@@ -4712,6 +4161,7 @@ async function initLibrary() {
     window.addEventListener('resize', updateLayoutMargins);
     
     setInterval(() => {
+        if (document.hidden) return;
         fetchNotifications().catch(err => {
             console.warn('خطأ في تحديث الإشعارات (تم تجاهله):', err);
         });
@@ -4728,7 +4178,6 @@ async function initLibrary() {
 
     startLastCompletedDayMonitor();
 
-    console.log('Library page initialized successfully');
 }
 
 // Start monitoring the completed day
@@ -4763,7 +4212,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const saveBtn = document.getElementById('save-event-btn');
     if (saveBtn) {
         saveBtn.addEventListener('click', handleSaveEvent);
-        console.log('تم إضافة مستمع لزر حفظ الموعد');
     } else {
         console.warn('زر حفظ الموعد غير موجود في الـ DOM');
     }
@@ -4923,9 +4371,6 @@ function startConnectionMonitor() {
 //Cancel Day Completion
 async function uncompleteDay(challengeId, dayIndex) {
     try {
-        console.log('=== بدء عملية إلغاء الإكمال ===');
-        console.log('challengeId:', challengeId);
-        console.log('dayIndex:', dayIndex);
  
         const challenge = challengesData.find(c => c.id === challengeId);
         if (!challenge) {
@@ -4934,21 +4379,11 @@ async function uncompleteDay(challengeId, dayIndex) {
             return;
         }
         
-        console.log('التحدي الحالي:', {
-            id: challenge.id,
-            title: challenge.title,
-            completed: challenge.completed,
-            isAdded: challenge.isAdded,
-            dates: challenge.dates,
-            allDates: challenge.allDates
-        });
 
-        console.log('جلب التواريخ من الخادم...');
         const datesResponse = await fetch(`${API_BASE}/challenges/get-dates/${challengeId}`, {
             headers: getHeaders()
         });
         const datesData = await datesResponse.json();
-        console.log('بيانات التواريخ المستلمة:', datesData);
         
         if (!datesData.success || !datesData.dates || datesData.dates.length === 0) {
             console.error('لا توجد تواريخ:', datesData);
@@ -4956,10 +4391,8 @@ async function uncompleteDay(challengeId, dayIndex) {
             return;
         }
 
-        console.log('البحث عن تاريخ به completed_days > 0...');
         let targetDate = datesData.dates.find(d => d.completed_days > 0)?.date;
         if (!targetDate) {
-            console.log('لا يوجد تاريخ به completed_days > 0، استخدام أول تاريخ');
             targetDate = datesData.dates[0].date;
         }
 
@@ -4973,10 +4406,8 @@ async function uncompleteDay(challengeId, dayIndex) {
             return;
         }
 
-        console.log(`التاريخ المستخدم للإلغاء: ${targetDate}`);
 
         if (dayIndex >= challenge.completed) {
-            console.log(`اليوم ${dayIndex + 1} غير مكتمل (completed: ${challenge.completed})`);
             showToast(`اليوم ${dayIndex + 1} غير مكتمل`, 'info');
             return;
         }
@@ -4987,7 +4418,6 @@ async function uncompleteDay(challengeId, dayIndex) {
             day_index: dayIndex
         };
         
-        console.log('إرسال طلب إلغاء الإكمال:', requestBody);
         showToast('جاري إلغاء الإكمال...', 'info');
 
         const response = await fetch(`${API_BASE}/challenges/uncomplete`, {
@@ -4996,47 +4426,33 @@ async function uncompleteDay(challengeId, dayIndex) {
             body: JSON.stringify(requestBody)
         });
 
-        console.log('حالة الاستجابة:', response.status);
         const data = await response.json();
-        console.log('استجابة إلغاء الإكمال:', data);
         if (data.success) {
-            console.log('نجح إلغاء الإكمال!');
-            console.log('البيانات المحدثة:', data.data);
 
             const oldCompleted = challenge.completed;
             challenge.completed = Math.max(challenge.completed - 1, 0);
-            console.log(`تحديث completed: ${oldCompleted} → ${challenge.completed}`);
             if (challenge.allDates && challenge.allDates.length > 0) {
-                console.log('تحديث allDates...');
                 const dateEntry = challenge.allDates.find(d => d.date === targetDate);
                 if (dateEntry) {
                     const oldVal = dateEntry.completed;
                     dateEntry.completed = Math.max((dateEntry.completed || 0) - 1, 0);
-                    console.log(`${targetDate}: ${oldVal} → ${dateEntry.completed}`);
                 }
             }
 
             if (challenge.dates && challenge.dates.length > 0) {
-                console.log(' تحديث dates...');
                 const dateEntry = challenge.dates.find(d => d.date === targetDate);
                 if (dateEntry) {
                     const oldVal = dateEntry.completed_days;
                     dateEntry.completed_days = Math.max((dateEntry.completed_days || 0) - 1, 0);
-                    console.log(`${targetDate}: ${oldVal} → ${dateEntry.completed_days}`);
                 }
             }
 
-            localStorage.setItem('challenges_data_' + Date.now(), JSON.stringify(challengesData));
-            console.log('تم حفظ التغييرات في localStorage');
-            console.log('تحديث الواجهة...');
+            Object.keys(localStorage).filter(k => k.startsWith('challenges_data_')).forEach(k => localStorage.removeItem(k)); localStorage.setItem('challenges_data_' + Date.now(), JSON.stringify(challengesData));
             renderChallenges(currentFilter, document.getElementById('search-input')?.value || '');
             showToast(`تم إلغاء إكمال اليوم ${dayIndex + 1}`, 'info');
-            console.log(' تحديث البيانات من الخادم بعد 500ms...');
             setTimeout(async () => {
-                console.log('تحديث البيانات من الخادم...');
                 await refreshLibraryData();
                 renderChallenges(currentFilter, document.getElementById('search-input')?.value || '');
-                console.log('تم تحديث البيانات من الخادم');
             }, 500);
 
         } else {
@@ -5044,7 +4460,6 @@ async function uncompleteDay(challengeId, dayIndex) {
             showToast('فشل في إلغاء الإكمال: ' + (data.message || ''), 'error');
         }
 
-        console.log('=== انتهت عملية إلغاء الإكمال ===');
 
     } catch (error) {
         console.error('خطأ في إلغاء الإكمال:', error);
@@ -5057,7 +4472,6 @@ async function uncompleteDay(challengeId, dayIndex) {
     }
 }
 
-console.log('Library script loaded successfully');
 </script>
 
 <div class="fixed inset-0 z-[200] flex items-center justify-center p-5 py-8 hidden" id="event-modal">
@@ -5067,7 +4481,7 @@ console.log('Library script loaded successfully');
             <button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors" onclick="closeModal()">
                 <span class="material-symbols-outlined text-gray-400">close</span>
             </button>
-            <h2 class="text-xl font-extrabold text-forest-green font-cairo" id="modal-title">إضافة حدث جديد</h2>
+            <h2 class="text-xl font-extrabold text-forest-green font-cairo" id="modal-title-2">إضافة حدث جديد</h2>
         </div>
         <div class="space-y-6 text-right">
             <div class="space-y-2">
@@ -5182,7 +4596,6 @@ console.log('Library script loaded successfully');
 
 window.addEventListener('focus', function() {
     if (localStorage.getItem('library_needs_refresh') === 'true') {
-        console.log('تحديث المكتبة بسبب تغيير من Dashboard');
         refreshLibraryData();
     }
 });
@@ -5190,17 +4603,14 @@ window.addEventListener('focus', function() {
 window.addEventListener('message', function(event) {
     if (window.location.protocol !== 'file:' && event.origin !== window.location.origin) return;
     if (event.data === 'refreshLibrary') {
-        console.log('تحديث مكتبة التحديات من Dashboard');
         refreshLibraryData();
     }
     
     if (event.data === 'challengeDeleted' || event.data === 'challengeAdded') {
-        console.log('تغيير في التحديات، تحديث المكتبة');
         setTimeout(refreshLibraryData, 300);
     }
 
     if (event.data === 'refreshChallengeProgress') {
-        console.log('تحديث تقدم التحديات من Dashboard');
         fetchChallenges().then(async (challenges) => {
             const progress = await fetchUserChallengeProgress();
             challengesData = challenges.map(challenge => ({
@@ -5227,7 +4637,6 @@ async function fetchUserChallenges(userId) {
             return [];
         }
         
-        console.log(`جلب تحديات المستخدم ${userId}...`);
         
         const response = await fetch(`${API_BASE}/challenges/user/${userId}`, {
             headers: getHeaders()
@@ -5241,7 +4650,6 @@ async function fetchUserChallenges(userId) {
         const data = await response.json();
         
         if (data.success) {
-            console.log(`تم جلب ${data.data?.length || 0} تحدٍ للمستخدم`);
             return data.data || [];
         }
         
@@ -5335,7 +4743,6 @@ async function confirmAddChallengeWithDate() {
         return;
     }
     
-    console.log(`إضافة التحدي #${pendingChallengeId} ليوم ${targetDate} مع تذكير ${reminderTime || 'بدون'}`);
     closeDatePicker();
     await addChallengeToTasks(pendingChallengeId, reminderTime, targetDate);
 }
