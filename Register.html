@@ -387,9 +387,12 @@
             const data = await response.json();
             
             if (response.ok && data.success) {
-                localStorage.setItem('auth_token', data.token);
-                localStorage.setItem('user', JSON.stringify(data.user));
-                
+                // لا توكن قبل تفعيل البريد، ونمسح أي جلسة قديمة على الجهاز
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('api_token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('remember_token');
+
                 alert(
                     '✓ تم إنشاء الحساب بنجاح!\n\n' +
                     'تم إرسال رابط التفعيل إلى بريدك الإلكتروني:\n' +

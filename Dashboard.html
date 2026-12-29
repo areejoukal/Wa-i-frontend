@@ -9991,17 +9991,30 @@ document.addEventListener('keydown', function(event) {
     }
 });
 
-// Log out
-function handleLogout() {
+// Log out: يلغي التوكن في الخادم أولا، ويتم الخروج محليا حتى لو فشل الطلب
+async function handleLogout() {
     if (!confirm('هل أنت متأكد من رغبتك في تسجيل الخروج؟')) {
         return;
+    }
+
+    try {
+        await fetch(`${API_BASE}/logout`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('auth_token') || localStorage.getItem('api_token') || ''}`,
+                'Accept': 'application/json'
+            }
+        });
+    } catch (error) {
+        // الخروج المحلي يتم على أي حال
     }
 
     localStorage.removeItem('auth_token');
     localStorage.removeItem('api_token');
     localStorage.removeItem('user');
+    localStorage.removeItem('remember_token');
     localStorage.removeItem('library_needs_refresh');
-    
+
     showToast('تم تسجيل الخروج بنجاح', 'info');
     
     const dropdown = document.getElementById('user-menu-dropdown');
