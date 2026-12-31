@@ -853,26 +853,6 @@ function cleanupNotificationCache() {
 }
 
 setInterval(cleanupNotificationCache, 10000);
-// Clear notification cache
-function cleanupNotificationCache() {
-    const now = Date.now();
-    for (const [key, time] of notificationCache) {
-        if (now - time > 30000) { 
-            notificationCache.delete(key);
-        }
-    }
-}
-
-
-setInterval(cleanupNotificationCache, 10000);
-setInterval(() => {
-    const now = Date.now();
-    for (const [key, time] of notificationCache) {
-        if (now - time > 30000) { 
-            notificationCache.delete(key);
-        }
-    }
-}, 10000);
 
 // Get today's date in YYYY-MM-DD format, adding 3 hours (local time)
 function getTodayDate() {
