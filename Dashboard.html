@@ -305,7 +305,7 @@ function playWelcomeSound() {
     #toast-container { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 200; }
 </style>
 
-<script>window.waeiAvatar=function(name){return 'icons/default-avatar.svg';};</script></head>
+<script>window.waeiAvatar=function(name){return 'icons/default-avatar.svg';};</script><style id="waei-contrast-fix">.text-gray-400{color:#C9D6CF !important}</style></head>
 <body class="bg-[#F8F9FD]">
 
 <div class="pointer-events-none" id="toast-container"></div>
@@ -10509,8 +10509,8 @@ async function checkUserChallengeExists(userId, challengeId) {
         e.preventDefault();
         deferredPrompt = e;
         if (!installBannerShown) {
-            document.getElementById('pwa-install-banner').style.display = 'block';
             installBannerShown = true;
+            setTimeout(function(){ document.getElementById('pwa-install-banner').style.display = 'block'; }, 20000);
         }
     });
     
