@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#2C4A4A">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="واعي">
+    <meta name="apple-mobile-web-app-title" content="وعي">
     <link rel="apple-touch-icon" href="icons/icon-192x192.png">
     <script src="assets/sounds/sounds.js"></script>
 
@@ -15,7 +15,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
     <link rel="shortcut icon" href="icons/icon-72x72.png">
 
-<title>مكتبة التحديات - واعي</title>
+<title>مكتبة التحديات - وعي</title>
 <script>
 
 (function() {
@@ -387,7 +387,7 @@
     <div class="p-4 bg-gray-50/30">
         <div class="relative flex items-center">
             <input class="w-full bg-white/80 border border-gray-100/50 rounded-2xl px-4 py-3 text-[11px] font-medium focus:ring-2 focus:ring-accent/20 outline-none transition-all placeholder:text-gray-400" 
-                   placeholder="اسألي مساعد واعي..." 
+                   placeholder="اسألي مساعد وعي..." 
                    type="text" 
                    id="ai-chat-input"
                    onkeypress="if(event.key==='Enter') handleChatSend()"/>
@@ -3525,7 +3525,7 @@ ${challenges.count || 0} تحدي متاح
 تتبع مزاجك
 مراجعة أهدافك
 تفريغ أفكارك
-إدارة مواعيدك
+إدارة موعيدك
  استكشاف التحديات`;
 }
 
@@ -3604,11 +3604,11 @@ function getGeneralResponse(message) {
     }
     
     if (msg.includes('من انت') || msg.includes('من أنت') || msg.includes('ما اسمك')) {
-        return 'أنا مساعد واعي الذكي! تم تطويري لمساعدتك في رحلتك نحو الوعي والإنتاجية. يمكنني مساعدتك في تتبع مهامك، تحليل مزاجك، وتقديم نصائح مفيدة.';
+        return 'أنا مساعد وعي الذكي! تم تطويري لمساعدتك في رحلتك نحو الوعي والإنتاجية. يمكنني مساعدتك في تتبع مهامك، تحليل مزاجك، وتقديم نصائح مفيدة.';
     }
     
-    if (msg.includes('وعي') || msg.includes('واعي')) {
-        return 'واعي هو منصتك المتكاملة للوعي والإنتاجية. نساعدك على تتبع عاداتك، تنظيم مهامك، وتحقيق أهدافك بطريقة ذكية ومنظمة!';
+    if (msg.includes('وعي') || msg.includes('وعي')) {
+        return 'وعي هو منصتك المتكاملة للوعي والإنتاجية. نساعدك على تتبع عاداتك، تنظيم مهامك، وتحقيق أهدافك بطريقة ذكية ومنظمة!';
     }
     
     if (msg.includes('تسجيل دخول') || msg.includes('تسجيل')) {
@@ -3618,7 +3618,7 @@ function getGeneralResponse(message) {
     
     return `شكراً على سؤالك!
 
-أنا مساعد واعي الذكي. يمكنني مساعدتك في:
+أنا مساعد وعي الذكي. يمكنني مساعدتك في:
 تحليل مهامك وإنتاجيتك
 تتبع حالتك المزاجية
 مراجعة أهدافك وإنجازاتك
@@ -4618,7 +4618,7 @@ async function checkAndTriggerReminders() {
                 }
                 
                 if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification('تذكير واعي', {
+                    new Notification('تذكير وعي', {
                         body: message,
                         icon: '/icons/icon-192x192.png',
                         tag: `reminder-${reminder.id}`
@@ -4767,7 +4767,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <div id="pwa-install-banner" style="display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#2C4A4A; color:white; padding:16px 24px; border-radius:16px; box-shadow:0 10px 40px rgba(0,0,0,0.3); z-index:99999; width:90%; max-width:400px; text-align:center; font-family:'Cairo',sans-serif; direction:rtl;">
     <div style="display:flex; align-items:center; gap:12px; justify-content:center; margin-bottom:8px;">
-        <img src="icons/icon-72x72.png" alt="واعي" style="width:40px; height:40px; border-radius:8px;">
+        <img src="icons/icon-72x72.png" alt="وعي" style="width:40px; height:40px; border-radius:8px;">
         <div style="text-align:right;">
             <p style="font-weight:bold; font-size:14px; color:white; margin:0;">ثبّت تطبيق وعي</p>
             <p style="font-size:11px; color:#92B775; margin:0;">استمتع بتجربة أسرع</p>
