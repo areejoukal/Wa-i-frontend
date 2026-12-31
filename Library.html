@@ -145,12 +145,12 @@
 })();
 </script>
 <!-- Tailwind CSS CDN -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="tailwind.js"></script>
 <!-- Font Import: Cairo & Manrope -->
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="ext/fonts.css">
 
 <!-- Material Icons -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="ext/fonts.css">
 
 <script>
         tailwind.config = {
@@ -379,7 +379,7 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 
-<script>window.waeiAvatar=function(name){var i=(name||'م').trim().charAt(0)||'م';var s="<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#2C4A4A'/><text x='50%' y='56%' font-size='96' fill='#ffffff' text-anchor='middle' font-family='sans-serif'>"+i+"</text></svg>";return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);};</script></head>
+<script>window.waeiAvatar=function(name){return 'icons/default-avatar.svg';};</script></head>
 <body class="bg-[#F8F9FD]">
 <div class="app-container">
 <!-- Mobile Overlay -->

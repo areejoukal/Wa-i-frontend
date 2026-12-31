@@ -60,7 +60,7 @@ if (typeof window.showToast === 'function') {
 
 console.log('تم تعطيل Service Worker وجميع الأخطاء');
 </script>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="tailwind.js"></script>
 <script src="assets/sounds/sounds.js"></script>
 <script>
 // Play notification sound based on the operation type (completion, addition, deletion, reminder)
@@ -121,9 +121,9 @@ function playWelcomeSound() {
 }
 </script>
 <!-- Font Import: Cairo & Manrope -->
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="ext/fonts.css">
 <!-- Material Icons -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="ext/fonts.css">
 
 <script id="tailwind-config">
     tailwind.config = {
@@ -305,7 +305,7 @@ function playWelcomeSound() {
     #toast-container { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 200; }
 </style>
 
-<script>window.waeiAvatar=function(name){var i=(name||'م').trim().charAt(0)||'م';var s="<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#2C4A4A'/><text x='50%' y='56%' font-size='96' fill='#ffffff' text-anchor='middle' font-family='sans-serif'>"+i+"</text></svg>";return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);};</script></head>
+<script>window.waeiAvatar=function(name){return 'icons/default-avatar.svg';};</script></head>
 <body class="bg-[#F8F9FD]">
 
 <div class="pointer-events-none" id="toast-container"></div>
