@@ -543,6 +543,7 @@ async function refreshLibraryData() {
             const prog = progress[challengeId] || {};
             const isAdded = prog.is_added === true;
             
+            console.log(`تحديث التحدي #${challengeId}:`, {
                 title: challenge.title,
                 completed_days: prog.completed_days || 0,
                 isAdded: isAdded
@@ -2089,6 +2090,7 @@ async function deleteChallengeFromDate(challengeId, date) {
                     challenge.scheduledTime = null;
                 }
                 
+                console.log(`بعد الحذف: "${challenge.title}"`, {
                     completed: challenge.completed,
                     totalCompleted: challenge.totalCompleted,
                     isAdded: challenge.isAdded,
@@ -2161,6 +2163,7 @@ async function loadChallengeDatesFromServer(challengeId) {
                 challenge.dateCount = challenge.dates.length;
                 challenge.isAdded = challenge.dates.length > 0;
                 
+                console.log(`تم تحديث التواريخ للتحدي "${challenge.title}":`, {
                     dates_count: challenge.dates.length,
                     totalCompleted: challenge.totalCompleted
                 });
@@ -3298,6 +3301,7 @@ async function sendAIChat(message, context = 'general') {
         user_data: userData
     };
     
+    console.log('الطلب المرسل:', {
         hasChallenges: !!requestBody.user_data?.challenges,
         challengesCount: requestBody.user_data?.challenges?.count || 0,
         activeChallenges: requestBody.user_data?.challenges?.list?.filter(c => c.isAdded).length || 0
@@ -4090,6 +4094,7 @@ async function initLibrary() {
             challengesData = Array.from(challengeMap.values()).map(item => {
                 const completed = Math.min(item.totalCompleted, 7);
                 
+                console.log(`تحديث التحدي: "${item.title}"`, {
                     completed: completed,
                     totalCompleted: item.totalCompleted,
                     isAdded: item.isAdded,
@@ -4112,6 +4117,7 @@ async function initLibrary() {
                 };
             });
             
+            console.log('البيانات النهائية للتحديات (مجمعة):', challengesData.map(c => ({
                 title: c.title,
                 completed: c.completed,
                 totalCompleted: c.totalCompleted,
@@ -4393,6 +4399,7 @@ async function uncompleteDay(challengeId, dayIndex) {
             return;
         }
         
+        console.log('التحدي الحالي:', {
             id: challenge.id,
             title: challenge.title,
             completed: challenge.completed,

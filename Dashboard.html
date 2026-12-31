@@ -1047,6 +1047,7 @@ async function fetchNotifications() {
                 let cleanTitle = (n.title || '').replace(/[🔔⏰✅➕🗑️⚠️🌟🎉💪]/g, '').trim();
                 let cleanMessage = (n.message || '').replace(/[🔔⏰✅➕🗑️⚠️🌟🎉💪]/g, '').trim();
                 
+                console.log('إشعار:', {
                     id: n.id,
                     title: cleanTitle,
                     message: cleanMessage,
@@ -1103,6 +1104,7 @@ async function fetchNotifications() {
                 if (!playedReminderNotifications.has(n.id)) {
                     playedReminderNotifications.add(n.id);
                     hasNewReminder = true;
+                    console.log(`إشعار تذكير جديد:`, {
                         id: n.id,
                         title: n.title || n.data?.title,
                         created_at: n.created_at
@@ -3241,6 +3243,7 @@ async function sendAIChat(message, context = 'general') {
     const completedTasks = fullData.completedTasks || 0;
     const pendingTasks = fullData.pendingTasks || 0;
     
+    console.log('الإحصائيات المستخرجة:', {
         completionRate,
         totalTasks,
         completedTasks,
@@ -3299,6 +3302,7 @@ async function sendAIChat(message, context = 'general') {
         user_data: userData
     };
     
+    console.log('الطلب المرسل:', {
         completionRate: requestBody.completionRate,
         hasTasks: !!requestBody.user_data?.tasks,
         hasMood: !!requestBody.user_data?.mood,
