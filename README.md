@@ -23,6 +23,14 @@
 > a grade of **99%**. It is not publicly deployed yet; this repository is
 > the reviewed and hardened version of the graduation code.
 
+## The team
+
+Waei was built by a **team of four** as their graduation project at the
+Islamic University of Gaza, where it received a grade of **99%**. The
+frontend in this repository is the team's shared work, while the
+[backend API](https://github.com/areejoukal/Wa-i-backend) was designed
+and developed entirely by **Areej Oukal** alone.
+
 ## The problem
 
 Attention is scattered across apps, so tasks, mood, and habits never meet
