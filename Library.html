@@ -379,7 +379,7 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 
-</head>
+<script>window.waeiAvatar=function(name){var i=(name||'م').trim().charAt(0)||'م';var s="<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#2C4A4A'/><text x='50%' y='56%' font-size='96' fill='#ffffff' text-anchor='middle' font-family='sans-serif'>"+i+"</text></svg>";return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);};</script></head>
 <body class="bg-[#F8F9FD]">
 <div class="app-container">
 <!-- Mobile Overlay -->
@@ -392,7 +392,7 @@
             <span class="material-symbols-outlined text-2xl">menu</span>
         </button>
         <div class="w-10 h-10 flex items-center justify-center mb-2 overflow-hidden">
-            <img alt="Wa'ei Logo" class="w-full h-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCt2MmXy_WAXMbZ8Gfec1usdxSuG8zstRbo0UnhQPeq2FPsS62PQOTk8urZLByuUJHJ8M7fc_RBNesaYyki3Z3EzPF6u6YIlKUUbQJVV3Wuh2BRDKefM9qbTkfDIacAak4p4x7OW7FT2EzQOzboPAiaKJ1q6UUDDZEAwnrOzbF0V90WVdOtbq2M2uVZfqnNOKzqgv2nWnnyIcNNCXMyMYhpKDUguCYlzNFOPGHBESEGNt7CRkdStROMx2eeLygbzMMZwXgPT-BB1MTY"/>
+            <img alt="Wa'ei Logo" class="w-full h-auto object-contain" src="icons/icon-512x512.png"/>
         </div>
         <div class="w-8 h-px bg-white/10 mb-4"></div>
     </div>
@@ -428,7 +428,7 @@
             </svg>
         </button>
         <div class="h-8 w-auto">
-            <img alt="Logo" class="h-full w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDD39BChzIdJK0JdZxNRvC3C6VBpCT-ccF0SSHyoq2qPf_pdmvfeTOCiysQGeNTVs7Q88PwtK7aFDo8slrme-GqyHErI3xxLgSemu9ESO7h40VpBc4Uj7yV8arU0dUgygHmflqg5gdC5oHuIaogRssz-KzGLBrKN769BQixTxuEwY-O9sE-HmxDVL0qtLWqmXRw94pC794WPXl_xDqhDhxpZ_yaRcD2nILRzuQrR6MhBqiWH352qkvOICI-_g4zmhRjB906q_pmqeNa"/>
+            <img alt="Logo" class="h-full w-auto object-contain" src="icons/icon-512x512.png"/>
         </div>
     </div>
     <div class="hidden md:block"></div>
@@ -551,7 +551,7 @@
 
 <!-- AI Chatbot Trigger Button -->
 <button class="fixed bottom-6 w-14 h-14 bg-primary text-white rounded-full shadow-2xl z-[160] flex items-center justify-center hover:scale-110 active:scale-95 transition-all group left-6" id="ai-chat-trigger" onclick="toggleAIChat()">
-    <img alt="Wa'ei Logo" class="w-8 h-8 object-contain group-hover:rotate-12 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRxj1As4F2Sl7ZHFKJ7HfEtfrLthWjnOivjckZXmv4-1ggCIQc2GvYwpcWRQnfmILe3o3K9vqH_fP6zrpTt1HfXCuFeB1_CjLP0d9W30o-ezZAIot4BDy_Al-JcdeodFx_gX96y608mxty9rJ4xmDyAH51rSzDmj8FGjz6xt1es6qoA0KQPuUD58P2h_xcNg3MehMz2sXYxn2DOII0D5RP5zCMpRpBqCN4Gp7-th7-PwcI_wTe4nEI7C1o2veGOoQvdEH0YkCybZND"/>
+    <img alt="Wa'ei Logo" class="w-8 h-8 object-contain group-hover:rotate-12 transition-transform" src="icons/icon-512x512.png"/>
 </button>
 
 <!-- AI Chatbot Popup UI -->
@@ -559,7 +559,7 @@
     <div class="p-4 flex items-center justify-between border-b border-gray-100/50">
         <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 flex items-center justify-center overflow-hidden shadow-sm">
-                <img alt="Wa'ei Logo" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAL55dwlGuic-FzduwvdAiO_VN-nDJ8x9O8zS0rjjyjjDHwBOJ5pk9s6vB7Uocrdr2GNzACaOptb4KcPiaKUmITeNY7Optzd6VrI3OMHQxi8k119hKy_09idlwTJ6EjCBq4vwQFp7hdblgIz782eUe0IrIaLCwWzKr42oPPEF0Owm2rlospgFlpBQXvpfNvTUXrM-ZxSNfdaDsRhrlWQjKlmgifTVesiNyxspxyxxZwfvEb5WbLna_FASnKWCgtVXprkBtveUAK8cW9"/>
+                <img alt="Wa'ei Logo" class="w-full h-full object-contain" src="icons/icon-512x512.png"/>
             </div>
             <div>
                 <h3 class="text-xs font-extrabold text-forest-green font-cairo">مساعدك الذكي</h3>
@@ -3670,16 +3670,16 @@ async function initLibrary() {
                             if (user.provider_name === 'google' || imageUrl?.includes('googleusercontent.com')) {
                                 this.src = imageUrl;
                                 this.onerror = function() {
-                                    this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
+                                    this.src = window.waeiAvatar(user.name || 'مستخدم');
                                     this.onerror = null;
                                 };
                             } else {
-                                this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
+                                this.src = window.waeiAvatar(user.name || 'مستخدم');
                                 this.onerror = null;
                             }
                         };
                     } else {
-                        avatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
+                        avatar.src = window.waeiAvatar(user.name || 'مستخدم');
                     }
                 }
                 
@@ -3693,7 +3693,7 @@ async function initLibrary() {
             if (userData && userData.name) {
                 const avatar = document.getElementById('user-avatar');
                 if (avatar) {
-                    avatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name)}&background=2C4A4A&color=fff&size=100&bold=true`;
+                    avatar.src = window.waeiAvatar(userData.name);
                 }
             }
         }
@@ -4751,16 +4751,16 @@ async function initLibrary() {
                             if (user.provider_name === 'google' || imageUrl?.includes('googleusercontent.com')) {
                                 this.src = imageUrl;
                                 this.onerror = function() {
-                                    this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
+                                    this.src = window.waeiAvatar(user.name || 'مستخدم');
                                     this.onerror = null;
                                 };
                             } else {
-                                this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
+                                this.src = window.waeiAvatar(user.name || 'مستخدم');
                                 this.onerror = null;
                             }
                         };
                     } else {
-                        avatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'مستخدم')}&background=2C4A4A&color=fff&size=100&bold=true`;
+                        avatar.src = window.waeiAvatar(user.name || 'مستخدم');
                     }
                 }
                 
@@ -4774,7 +4774,7 @@ async function initLibrary() {
             if (userData && userData.name) {
                 const avatar = document.getElementById('user-avatar');
                 if (avatar) {
-                    avatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name)}&background=2C4A4A&color=fff&size=100&bold=true`;
+                    avatar.src = window.waeiAvatar(userData.name);
                 }
             }
         }
